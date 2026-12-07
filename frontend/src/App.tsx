@@ -49,12 +49,14 @@ export default function App() {
     setError(null)
     setCargando(true)
     setTurnos((t) => [...t, { rol: 'usuario', texto }])
+    const inicio = performance.now()
     try {
       const r = await enviar(texto, sesion)
+      const segundos = (performance.now() - inicio) / 1000
       if (g !== generacion.current) return // la conversación se reinició mientras esperaba
       setSesion(r.session_id)
       localStorage.setItem(CLAVE, r.session_id)
-      setTurnos((t) => [...t, { rol: 'asistente', texto: r.respuesta }])
+      setTurnos((t) => [...t, { rol: 'asistente', texto: r.respuesta, segundos }])
       setUltima(r)
     } catch (e) {
       if (g !== generacion.current) return

@@ -71,6 +71,7 @@ export interface ChatResponse {
 export interface Turno {
   rol: 'usuario' | 'asistente'
   texto: string
+  segundos?: number // solo frontend: cuánto tardó la respuesta (no viene de la API)
 }
 
 export interface Health {

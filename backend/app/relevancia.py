@@ -22,6 +22,11 @@ class NuevaQuery(BaseModel):
     query: str = Field(description="nueva descripción de la prenda ideal, en español")
 
 
+def formalidad_minima(evento: str | None) -> int | None:
+    """Formalidad mínima del evento: la declara SU guía (por clave). None si el evento no tiene guía ("otro")."""
+    return rag.formalidad_por_evento().get(evento or "")
+
+
 def reglas_duras(candidatos: list[dict], categoria: str, formalidad_min: int | None, umbral: float, temporada: str | None = None):
     """Verificaciones objetivas sobre la metadata de la ficha (no dependen del LLM)."""
     ok, descartados = [], []

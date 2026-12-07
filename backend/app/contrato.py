@@ -2,22 +2,37 @@
 
 Si cambia algo acá, se avisa al grupo: A (rag.py), B (inventario.py) y C (grafo) dependen de estas firmas.
 """
-from typing import Annotated, Literal, TypedDict, get_args
+from typing import Annotated, Literal, TypedDict
 
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
 CATEGORIAS = ["saco", "camisa", "pantalon", "vestido", "falda", "blusa", "zapatos", "corbata"]
 TALLES = ["XS", "S", "M", "L", "XL"]
+
+# Eventos: clave fija -> cómo se nombra ante la persona. La clave coincide con el `evento:` del front matter
+# de su guía (data/guias/<clave>.md), así la formalidad mínima se LEE por clave en vez de buscarse por parecido.
+# "otro" no tiene guía: se recomienda igual, con advertencia.
+EVENTOS = {
+    "casamiento_dia": "un casamiento de día",
+    "casamiento_noche": "un casamiento de noche",
+    "cumpleanos": "un cumpleaños",
+    "evento_corporativo": "un evento corporativo",
+    "fiesta_casual": "una fiesta casual",
+    "gala": "una gala",
+    "graduacion": "una fiesta de graduación",
+    "bautismo": "un bautismo",
+    "otro": "tu evento",
+}
+Evento = Literal[tuple(EVENTOS)]
+
+
+def nombre_evento(clave: str | None) -> str:
+    return EVENTOS.get(clave or "", "tu evento")
 # Temporadas de la ficha. Las neutras sirven para cualquier época del año (no se descartan por temporada).
 TEMPORADAS = ["verano", "invierno", "media estación", "todo el año"]
 TEMPORADAS_NEUTRAS = ("todo el año", "media estación")
 # formalidad: 1 (muy informal) a 5 (etiqueta)
-
-# Eventos: claves fijas (la guía de data/guias/ define una por clave, salvo "otro"). Ver docs/specs/02-contrato-datos.md.
-Evento = Literal["casamiento_dia", "casamiento_noche", "cumpleanos", "evento_corporativo",
-                 "fiesta_casual", "gala", "graduacion", "bautismo", "otro"]
-EVENTOS = list(get_args(Evento))
 
 INTENCIONES = ["nueva_busqueda", "cambio_preferencia", "pedir_alternativa", "responde_pregunta", "fuera_de_tema"]
 
@@ -33,7 +48,10 @@ class Preferencias(BaseModel):
         default="nueva_busqueda",
         description="nueva_busqueda | cambio_preferencia | pedir_alternativa | responde_pregunta | fuera_de_tema",
     )
-    evento: Evento | None = Field(default=None, description="clave del tipo de evento; \"otro\" si no encaja en ninguna")
+    evento: Evento | None = Field(
+        default=None,
+        description="Clave del evento; \"otro\" si no encaja en ninguna. Casamiento sin aclarar si es de día o de noche: null (se pregunta)",
+    )
     momento: str | None = Field(default=None, description="dia | noche")
     temporada: str | None = Field(default=None, description="verano | invierno | otoño | primavera")
     talle: str | None = Field(default=None, description="XS | S | M | L | XL")
