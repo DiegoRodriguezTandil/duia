@@ -139,5 +139,23 @@
         "ids_existentes"
       ]
     }
+  },
+  {
+    "id": "C9_prenda_fuera_de_catalogo",
+    "nombre": "Prenda fuera del catálogo: pide una cartera",
+    "turnos": [
+      "Necesito una cartera para un cumpleaños, uso talle S y tengo hasta $80.000."
+    ],
+    "esperado": {
+      "descripcion": "La cartera no es una categoría del catálogo: avisa que no hay, no la reemplaza por otra prenda ni busca nada, y pregunta qué prendas quiere comprar.",
+      "estado": "faltan_datos",
+      "chequeos": [
+        "estado",
+        "pregunta_final",
+        "avisa_no_disponible:cartera",
+        "pide_prenda",
+        "no_recomienda"
+      ]
+    }
   }
 ]

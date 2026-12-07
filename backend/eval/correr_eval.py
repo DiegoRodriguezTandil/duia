@@ -64,6 +64,11 @@ def chequear(nombre: str, turnos: list[dict]) -> tuple[bool, str]:
     if nombre == "pide_talle_y_presupuesto":
         r = resp.lower()
         return ("talle" in r and "presupuesto" in r and resp.count("?") <= 1), "pide ambos datos en una sola pregunta"
+    if nombre == "pide_prenda":
+        return ("qué prendas" in resp.lower() and resp.count("?") <= 1), "pregunta qué prendas quiere, en la misma pregunta"
+    if nombre == "avisa_no_disponible":
+        r = resp.lower()
+        return ("no tenemos" in r and arg in r), f"avisa que no hay {arg} en el catálogo"
     if nombre == "no_recomienda":
         return not items, "sin productos recomendados"
     if nombre == "diagnostico_presupuesto":

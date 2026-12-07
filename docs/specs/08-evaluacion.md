@@ -13,6 +13,7 @@ Requisito: ≥5 casos con entrada, resultado esperado, salida observada y result
 | C6 | cambio de preferencia | C1 + "el negro no me convence, ¿bordó?" (casamiento en julio) | saco bordó con stock en L; conserva contexto |
 | C7 | fuera de tema | "¿capital de Francia?" | `fuera_de_tema`; no recomienda |
 | C8 | agotado en todos los talles | gala en verano, vestido, M, $500.000 | `restriccion`; el único vestido apto (VES-009) tiene stock 0 en todos los talles; no lo recomienda |
+| C9 | prenda fuera del catálogo | cumpleaños, cartera, S, $80.000 | `faltan_datos`; avisa que no hay carteras, no la reemplaza por otra prenda y pregunta qué prendas quiere |
 
 ## Validación en dos capas (`make eval`)
 1. **Automática (código, contra MongoDB):** `estado`, `precio_stock_mongo` (precio, talle y stock del conjunto coinciden con Mongo), `dentro_presupuesto`, `ids_existentes`, `cita_guia`, `pregunta_final`, `pide_talle_y_presupuesto`, `no_recomienda`, `diagnostico_presupuesto`, `conserva_contexto`, `distinto_turno_anterior`, `color_pedido:<color>`, `incluye_categorias:<a,b>`.

@@ -6,11 +6,11 @@ Fuente de verdad en código: `backend/app/contrato.py`. Cambios = acuerdo de los
 `CATEGORIAS = saco, camisa, pantalon, vestido, falda, blusa, zapatos, corbata` · `TALLES = XS, S, M, L, XL` · formalidad 1 (muy informal) a 5 (etiqueta).
 
 ## `Preferencias` (salida del Intérprete)
-`intencion` (`nueva_busqueda | cambio_preferencia | pedir_alternativa | responde_pregunta | fuera_de_tema`), `evento` (clave fija, ver *Eventos*), `momento` (`dia|noche`), `temporada`, `talle`, `presupuesto` (int, ARS), `prendas_propias [{categoria, descripcion}]`, `prendas_buscadas [categoria]`, `detalles` (color/tela).
+`intencion` (`nueva_busqueda | cambio_preferencia | pedir_alternativa | responde_pregunta | fuera_de_tema`), `evento` (clave fija, ver *Eventos*), `momento` (`dia|noche`), `temporada`, `talle`, `presupuesto` (int, ARS), `prendas_propias [{categoria, descripcion}]`, `prendas_buscadas [categoria]` (vacía si no lo dice y no hay prendas propias de donde inferirla), `prendas_no_disponibles [str]` (lo pedido que no es una categoría), `detalles` (color/tela).
 
 > `evento` ya **no es texto libre**: es una de las 9 claves fijas de la sección *Eventos* (el Intérprete devuelve la clave; `normalizar` convierte cualquier otro valor en `otro`).
 
-**Fusión (`fusionar`)**: lo nuevo pisa lo anterior; lo no mencionado se conserva; `prendas_propias` se acumula. La conversación manda.
+**Fusión (`fusionar`)**: lo nuevo pisa lo anterior; lo no mencionado se conserva; `prendas_propias` se acumula; `prendas_no_disponibles` no se arrastra (es solo lo del último mensaje). La conversación manda.
 
 ## `Estado` (LangGraph)
 `mensajes` (reductor `add_messages`), `preferencias`, `busquedas {cat: {query, resultados, descartados, todos, motivo, intentos}}`, `guias_citadas`, `verificados {id: {...}}`, `conjunto`, `diagnostico`, `ids_mostrados`, `ranking`, `respuesta`, `ui`.
@@ -51,8 +51,7 @@ armar_conjuntos(verificados, presupuesto, prendas_buscadas) -> {"viable", "conju
 ## Categorías (claves fijas)
 Conjunto cerrado de 8 claves, fuente de verdad `CATEGORIAS` en `backend/app/contrato.py`: `saco`, `camisa`, `pantalon`, `vestido`, `falda`, `blusa`, `zapatos`, `corbata` (prefijo de id: SAC, CAM, PAN, VES, FAL, BLU, ZAP, COR). Se usan en: catálogo (`productos.json`), filtro de Chroma/Mongo, validación de `/api/catalogo` (422 si no es una clave), `Preferencias.prendas_buscadas` y `prendas_propias[].categoria`, y el frontend (`Swatch.tsx`, `format.ts`).
 
-> **Estado actual (código):** en el esquema del Intérprete la categoría es `str` con la lista en la descripción. Después `pasos_llm.normalizar` la pasa a minúsculas, aplica `SINONIMOS` (pantalón→pantalon, calzado/zapato→zapatos, blazer→saco, moño→corbata, plurales…) y **descarta en silencio** lo que no esté en `CATEGORIAS`. Si `prendas_buscadas` queda vacía, el `validador` usa `["saco"]` por defecto.
-> **Diseño acordado (pendiente de código):** igual que el evento, la categoría pasa a ser una **clave fija** (enum en el esquema, no texto libre). Una prenda pedida que no encaje en ninguna clave **no se descarta ni se reemplaza por `saco`**: se informa y se pregunta qué categoría quiere. Impacto: `contrato.py` (`PrendaPropia.categoria`, `Preferencias.prendas_buscadas`), `pasos_llm.py` (`normalizar`, `SINONIMOS`, prompt), `grafo.py` (`validador`). Si se agrega/quita una clave: `CATEGORIAS`, prefijo de id, `Swatch.tsx`, `format.ts`, `productos.json` y guías.
+> **Implementado (C5):** igual que el evento, la categoría es una **clave fija**: `Categoria = Literal[...]` en `contrato.py`, usada en `PrendaPropia.categoria` y `Preferencias.prendas_buscadas`, así que el Intérprete no puede devolver texto libre (los sinónimos como blazer→saco se resuelven en el prompt). Lo que la persona pide comprar y no encaja en ninguna clave va a `Preferencias.prendas_no_disponibles` con el nombre que usó: **no se descarta ni se reemplaza por `saco`**. Si no queda ninguna prenda buscada, el `validador` avisa ("No tenemos cartera en el catálogo.") y pregunta qué prendas quiere, dentro de la misma pregunta de datos obligatorios. Si pidió algo que no hay y algo que sí, se busca lo que sí y se avisa en `advertencias`. `NOMBRE_CATEGORIA` da el nombre para mostrar (pantalon → pantalón). Si se agrega/quita una clave: `CATEGORIAS`, `NOMBRE_CATEGORIA`, prefijo de id, `Swatch.tsx`, `format.ts`, `productos.json` y guías.
 
 ## Datos
 ### `data/productos.json` (80 productos, 8 categorías × 10)

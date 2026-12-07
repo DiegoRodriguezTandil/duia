@@ -45,7 +45,7 @@ ps:  ## Estado de los servicios
 conexion:  ## Chequea Groq, MongoDB, Chroma y embeddings
 	$(COMPOSE) exec backend python -m scripts.probar_conexion
 
-eval:  ## Corre los 7 casos de evaluación (checks automáticos + LLM juez)
+eval:  ## Corre los 9 casos de evaluación (checks automáticos + LLM juez)
 	$(COMPOSE) exec backend python -m eval.correr_eval
 	@echo ">> backend/eval/resultados/resultados.md"
 

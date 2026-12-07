@@ -26,7 +26,7 @@ make start        # construye y levanta TODO (Mongo, Chroma, seed, API, web) →
 make logs         # logs del backend
 make seed         # recarga data/ en Mongo y Chroma
 make conexion     # Groq / Mongo / Chroma / embeddings
-make eval         # 8 casos: checks automáticos + LLM juez → backend/eval/resultados/
+make eval         # 9 casos: checks automáticos + LLM juez → backend/eval/resultados/
 make umbral       # Recall@k, MRR, calibración de UMBRAL_SCORE
 make reset        # borra volúmenes
 # desarrollo sin contenedores para app: make dev-bases · make dev-seed · make dev-backend · make dev-frontend

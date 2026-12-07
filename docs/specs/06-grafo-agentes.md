@@ -9,7 +9,7 @@
 | Nodo | Hace | Termina el turno cuando |
 |---|---|---|
 | `interprete` | `Preferencias` del último mensaje + contexto; `fusionar`; reinicia campos transitorios. `evento` es una de las 9 claves fijas (`otro` si no encaja) | `fuera_de_tema` |
-| `validador` | exige evento, talle y presupuesto, **todos juntos** en una pregunta; default `prendas_buscadas = [saco]` (hoy también cuando la prenda pedida no es una categoría válida; diseño pendiente: preguntar, ver `02-contrato-datos.md`) | faltan datos |
+| `validador` | exige evento, talle, presupuesto y al menos una prenda buscada, **todos juntos** en una pregunta; sin prenda no hay valor por defecto: se pregunta, y si pidió algo fuera del catálogo se le avisa antes (ver *Categorías* en `02-contrato-datos.md`) | faltan datos |
 | `estilista` | agente: 1 búsqueda de guía + 1 por categoría; red de seguridad por código si omite alguna | — |
 | `relevancia` | `evaluar_categoria` por categoría (2 capas + Rewrite) | — |
 | `sin_evidencia` | explica qué categoría no tiene evidencia y pregunta cómo seguir | siempre |
