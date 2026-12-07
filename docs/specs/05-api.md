@@ -6,7 +6,7 @@ Base: `http://localhost:8000` · docs interactivas: `/docs` · el frontend usa `
 |---|---|---|
 | POST | `/api/chat` | Un turno. Body `{mensaje, session_id?}`. Sin `session_id` crea una conversación |
 | GET | `/api/sesiones/{id}` | Recupera mensajes, preferencias y último `ui` desde Mongo |
-| DELETE | `/api/sesiones/{id}` | Borra la conversación |
+| DELETE | `/api/sesiones/{id}` | Borra la conversación (usado por "Reiniciar conversación"). Idempotente: `{borrados: 0}` si no existe. Si hay un `/api/chat` en curso de esa sesión, puede dejar un checkpoint huérfano que ya nadie referencia |
 | GET | `/api/catalogo` | Catálogo con stock por talle (Mongo) + color/formalidad/temporada (Chroma). Filtros: `categoria`, `talle` (solo con stock en ese talle), `con_stock`, `precio_max`, `q` (id o nombre, sin tildes) |
 | POST | `/api/conjuntos/verificar` | **Probador**: body `{ids, talle, presupuesto?}` → estado de cada prenda (`ok`/`agotado`/`inexistente`), total, `falta`, `viable`, `problemas`, `advertencias`. Misma fuente que el asistente (Mongo), sin LLM |
 | PUT | `/api/productos/{id}/stock` | Fija el stock de un talle `{talle, cantidad}` para armar escenarios de prueba. `403` si `PERMITIR_EDITAR_STOCK=0`; `make seed` lo restablece |

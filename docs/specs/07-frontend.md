@@ -15,7 +15,8 @@ Origen: prototipo descartable `PROTOTYPE-vestuario-fiesta-ui.standalone.html` (p
 
 ## Reglas
 - Todo dato de producto proviene de `ChatResponse`; el frontend **no calcula** precios ni stock.
-- `session_id` en `localStorage` (`hilvan.session`); al montar se recupera con `GET /api/sesiones/{id}`; "Nueva conversación" llama a `DELETE`.
+- `session_id` en `localStorage` (`hilvan.session`); al montar se recupera con `GET /api/sesiones/{id}`.
+- **Reiniciar la conversación** (dos entradas, misma función `nueva` de `App.tsx`): botón "Nueva conversación" del encabezado y botón "Reiniciar conversación" del panel de chat (visible si hay mensajes; pide una segunda confirmación que vence a los 4 s). Efecto: borra `hilvan.session`, vacía mensajes, contexto, conjunto y ranking, vuelve a la pestaña Chat y llama a `DELETE /api/sesiones/{id}` (si falla, igual queda una conversación nueva; el siguiente mensaje crea otro `session_id`). Si hay un pedido en vuelo, su respuesta se descarta (contador `generacion`) para que no reaparezca en la conversación nueva. No borra el stock editado en el Catálogo.
 - Tipos en `src/types.ts` = espejo de `docs/specs/05-api.md`. Si cambia el payload, cambian los dos.
 - Accesibilidad: `role="log"` + `aria-live` en el chat, foco visible, contraste en claro/oscuro (`prefers-color-scheme`), `prefers-reduced-motion`.
 - Sin librerías de UI ni de estado: React + CSS propio (`styles.css`, variables del prototipo).

@@ -142,3 +142,8 @@ table.cat tr.fila-sel td{background:color-mix(in srgb,var(--accent) 6%,transpare
 .veredicto.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .veredicto.no{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
 .bul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}
+
+/* chat: reiniciar conversación */
+.chat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.chat-top .btn{padding:5px 10px;font-size:13px}
+.btn.danger{border-color:var(--warn);color:var(--warn)}
