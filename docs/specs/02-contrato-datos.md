@@ -43,7 +43,7 @@ armar_conjuntos(verificados, presupuesto, prendas_buscadas) -> {"viable", "conju
 | `otro` | — (sin mínimo) | no tiene; se apoya en las fichas y en `colores_y_telas.md` (`evento: general`) |
 
 - **Mapeo:** "casamiento" sin momento no define evento (el validador lo pide); con momento va a `casamiento_dia` / `casamiento_noche`. Lo que no encaja en ninguna clave es `otro` y **no se pregunta**: se responde con una advertencia visible («no aplico formalidad mínima»).
-- **Formalidad mínima:** lookup exacto por clave (`rag.formalidad_evento`), sin similitud ni `UMBRAL_GUIA`. Los valores de la tabla son los de `data/guias/*.md` hoy; la tabla y los archivos deben coincidir.
+- **Formalidad mínima:** lookup exacto por clave (`relevancia.formalidad_minima`, que lee el front matter vía `rag.formalidad_por_evento`), sin similitud ni `UMBRAL_GUIA`. Los valores de la tabla son los de `data/guias/*.md` hoy; la tabla y los archivos deben coincidir.
 - **Validación al indexar:** `rag.indexar_guias` falla si una guía declara un `evento` fuera de las claves (salvo `general`).
 - Se quitaron las guías `cena_cocktail` y `fiesta_playa`: ya no son claves (un cóctel o una cena son `otro`; la playa quedó dentro de `fiesta_casual`).
 - Si se agrega o quita una clave: `contrato.py`, la guía correspondiente, el prompt del Intérprete (`pasos_llm.py`), `NOMBRE_EVENTO` en `frontend/src/format.ts`, `ocasiones` de `productos.json` y esta tabla.

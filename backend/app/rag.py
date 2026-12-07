@@ -73,21 +73,16 @@ def buscar_productos(query: str, categoria: str, excluir_ids: list[str] | None =
     return out[: config.K_PRODUCTOS]
 
 
-def formalidad_evento(evento: str | None) -> int | None:
-    """formalidad_min declarada por la guía de la clave `evento` (lookup exacto). None si no hay guía (p. ej. "otro")."""
-    if not evento or evento == "otro":
-        return None
-    res = coleccion(COL_GUIAS).get(where={"evento": evento}, include=["metadatas"], limit=1)
-    metas = res.get("metadatas") or []
-    return int(metas[0]["formalidad_min"]) if metas else None
+def buscar_guia_estilo(query: str, evento: str | None = None) -> list[dict]:
+    """-> [{"fuente", "seccion", "texto", "score", "formalidad_min", "evento"}]
 
-
-def buscar_guia_estilo(query: str) -> list[dict]:
-    """-> [{"fuente", "seccion", "texto", "score", "formalidad_min", "evento"}]"""
+    Con `evento`, busca solo dentro de la guía de ese evento (filtro exacto por clave).
+    """
     col = coleccion(COL_GUIAS)
     res = col.query(
         query_embeddings=embed([query]),
         n_results=config.K_GUIAS,
+        where={"evento": evento} if evento else None,
         include=["documents", "metadatas", "distances"],
     )
     return [
@@ -101,6 +96,17 @@ def buscar_guia_estilo(query: str) -> list[dict]:
         }
         for doc, m, d in zip(res["documents"][0], res["metadatas"][0], res["distances"][0])
     ]
+
+
+@lru_cache(maxsize=1)
+def formalidad_por_evento() -> dict[str, int]:
+    """{evento: formalidad_min} leído del front matter de cada guía. Es un dato objetivo: se lee, no se busca."""
+    out = {}
+    for f in sorted((config.DATA_DIR / "guias").glob("*.md")):
+        chunks = parsear_guia(f)
+        if chunks:
+            out[chunks[0]["meta"]["evento"]] = chunks[0]["meta"]["formalidad_min"]
+    return out
 
 
 # ----------------------------------------------------------------------------- indexación

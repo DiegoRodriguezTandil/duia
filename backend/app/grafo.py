@@ -12,7 +12,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
 
 from . import config, inventario, rag, relevancia
-from .contrato import Estado
+from .contrato import Estado, nombre_evento
 from .estilista import ejecutar_estilista
 from .negociador import negociar
 from .pasos_llm import fusionar, interpretar, recomendar, verificar_respuesta
@@ -50,7 +50,7 @@ def n_interprete(s: Estado) -> dict:
 
 def n_validador(s: Estado) -> dict:
     prefs = dict(s["preferencias"])
-    faltan = [txt for k, txt in (("evento", "el tipo de evento"), ("talle", "tu talle (XS, S, M, L o XL)"), ("presupuesto", "tu presupuesto máximo")) if not prefs.get(k)]
+    faltan = [txt for k, txt in (("evento", "el tipo de evento (si es un casamiento, si es de día o de noche)"), ("talle", "tu talle (XS, S, M, L o XL)"), ("presupuesto", "tu presupuesto máximo")) if not prefs.get(k)]
     if faltan:
         lista = faltan[0] if len(faltan) == 1 else ", ".join(faltan[:-1]) + " y " + faltan[-1]
         return _terminar(prefs, "faltan_datos", f"Para buscarte un conjunto necesito {lista}. ¿Me los contás?", diagnostico={"faltan": faltan})
@@ -68,14 +68,15 @@ def n_estilista(s: Estado) -> dict:
 
 def n_relevancia(s: Estado) -> dict:
     prefs = s["preferencias"]
-    guias = [g for g in s["guias_citadas"] if g["score"] >= config.UMBRAL_GUIA]
     evento = prefs.get("evento")
-    fmin = rag.formalidad_evento(evento)  # lookup exacto por clave de evento
-    advertencias = []
-    if evento == "otro":
-        advertencias.append("Tu evento no encaja en los tipos que conozco: no aplico formalidad mínima y me apoyo en las fichas y la guía general.")
-    elif fmin is None:
-        advertencias.append(f"No encontré una guía de estilo para «{evento}»: la selección se apoya solo en las fichas de producto.")
+    fmin = relevancia.formalidad_minima(evento)  # por clave: se lee de la guía del evento, no se busca por parecido
+    # Solo se citan guías del evento pedido (o la general), nunca la de un evento parecido.
+    guias = [g for g in s["guias_citadas"] if g["score"] >= config.UMBRAL_GUIA and g.get("evento") in (evento, "general")]
+    if fmin is not None and not any(g.get("evento") == evento for g in guias):
+        # El Estilista no trajo la guía del evento: se busca dentro de ella (filtro exacto) para poder citarla.
+        q = " ".join(str(p) for p in (nombre_evento(evento), prefs.get("momento"), prefs.get("temporada"), prefs.get("detalles")) if p)
+        guias = rag.buscar_guia_estilo(q, evento=evento) + guias
+    advertencias = [] if fmin is not None else [f"No tengo una guía de estilo para {nombre_evento(evento)}: la selección se apoya solo en las fichas de producto."]
     out = {}
     for cat in prefs["prendas_buscadas"]:
         b = s["busquedas"][cat]
@@ -92,7 +93,7 @@ def n_sin_evidencia(s: Estado) -> dict:
         msg = "No tengo más alternativas relevantes para este pedido. ¿Querés cambiar algún criterio (color, tipo de prenda) o el tipo de evento?"
     else:
         det = f" (el evento pide formalidad mínima {fmin} de 5)" if fmin else ""
-        msg = (f"No encontré {', '.join(vacias)} en el catálogo que sirvan para {prefs['evento']}{det}. "
+        msg = (f"No encontré {', '.join(vacias)} en el catálogo que sirvan para {nombre_evento(prefs['evento'])}{det}. "
                f"Prefiero no recomendarte algo que no corresponde. ¿Probamos con otra prenda o ajustamos el pedido?")
     return _terminar(prefs, "sin_evidencia", msg,
                      diagnostico={"restriccion": "evidencia", "categorias": vacias, "motivos": {c: b[c]["motivo"] for c in vacias}, "intentos": {c: b[c]["intentos"] for c in vacias}},
@@ -160,7 +161,7 @@ def n_recomendador(s: Estado) -> dict:
         if fila and fila["motivo"]:
             nota = f"El primer candidato por búsqueda semántica era {primero['id']} ({primero['nombre']}) pero quedó afuera: {fila['motivo']}."
     contexto = {
-        "evento": prefs["evento"], "momento": prefs.get("momento"), "temporada": prefs.get("temporada"),
+        "evento": nombre_evento(prefs["evento"]), "momento": prefs.get("momento"), "temporada": prefs.get("temporada"),
         "prendas_propias": prefs["prendas_propias"], "detalles": prefs.get("detalles"),
         "conjunto": [{**i, "material": ver[i["id"]]["material"], "formalidad": ver[i["id"]]["formalidad"], "temporada_prenda": ver[i["id"]]["temporada"]} for i in items],
         "total": mejor["total"], "presupuesto": prefs["presupuesto"], "nota_alternativa": nota,
