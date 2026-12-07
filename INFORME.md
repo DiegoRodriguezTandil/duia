@@ -60,6 +60,7 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 | C7 fuera de tema | | | | |
 | C8 agotado en todos los talles | | | | |
 | C9 prenda fuera del catálogo | | | | |
+| C10 búsqueda nueva | | | | |
 
 ### Revisión manual de al menos una evaluación del juez
 **[COMPLETAR]** Caso: … · Puntajes del juez: … · Mi revisión: … · ¿Coincide? … · Por qué: …

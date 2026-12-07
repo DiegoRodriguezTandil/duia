@@ -10,7 +10,7 @@ Fuente de verdad en código: `backend/app/contrato.py`. Cambios = acuerdo de los
 
 > `evento` ya **no es texto libre**: es una de las 9 claves fijas de la sección *Eventos* (el Intérprete devuelve la clave; `normalizar` convierte cualquier otro valor en `otro`).
 
-**Fusión (`fusionar`)**: lo nuevo pisa lo anterior; lo no mencionado se conserva; `prendas_propias` se acumula; `prendas_no_disponibles` no se arrastra (es solo lo del último mensaje). La conversación manda.
+**Fusión (`fusionar`)**: lo nuevo pisa lo anterior; lo no mencionado se conserva; `prendas_propias` se acumula; `prendas_no_disponibles` no se arrastra (es solo lo del último mensaje). La conversación manda. **Búsqueda nueva:** si el Intérprete clasifica `nueva_busqueda` (primer pedido o cambio a otro evento, aunque la persona diga "cambio"; corregir el horario de un casamiento no cuenta), se arranca de cero salvo `CAMPOS_DE_LA_PERSONA` (`talle`), para no arrastrar detalles, horario, prendas propias ni presupuesto del pedido anterior. Protección: si el turno anterior terminó en `faltan_datos`, el mensaje se toma como respuesta y no se borra nada, salvo que nombre un evento distinto.
 
 ## `Estado` (LangGraph)
 `mensajes` (reductor `add_messages`), `preferencias`, `busquedas {cat: {query, resultados, descartados, todos, motivo, intentos}}`, `guias_citadas`, `verificados {id: {...}}`, `conjunto`, `diagnostico`, `ids_mostrados`, `ranking`, `respuesta`, `ui`.

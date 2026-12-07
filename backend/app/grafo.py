@@ -46,7 +46,8 @@ def n_interprete(s: Estado) -> dict:
     if nuevas["intencion"] == "fuera_de_tema":
         msg = "Soy el asistente de vestuario de Hilván: te ayudo a armar un conjunto para una fiesta. Contame qué evento tenés."
         return {**CAMPOS_TRANSITORIOS, **_terminar(previas, "fuera_de_tema", msg)}
-    prefs = fusionar(previas, nuevas)
+    # ¿El turno anterior terminó pidiendo datos? (todavía no se reinició `ui`: es la del turno anterior)
+    prefs = fusionar(previas, nuevas, pregunta_pendiente=s.get("ui", {}).get("estado") == "faltan_datos")
     ids_prev = s.get("ids_mostrados", []) if nuevas["intencion"] == "pedir_alternativa" else []
     return {**CAMPOS_TRANSITORIOS, "preferencias": prefs, "ids_mostrados": ids_prev}
 

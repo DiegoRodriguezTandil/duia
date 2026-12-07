@@ -69,6 +69,10 @@ def chequear(nombre: str, turnos: list[dict]) -> tuple[bool, str]:
     if nombre == "avisa_no_disponible":
         r = resp.lower()
         return ("no tenemos" in r and arg in r), f"avisa que no hay {arg} en el catálogo"
+    if nombre == "no_arrastra":
+        c = ui.get("contexto") or {}
+        arrastrados = {k: c.get(k) for k in ("detalles", "momento", "prendas_propias") if c.get(k)}
+        return not arrastrados, "no quedó nada del pedido anterior" if not arrastrados else f"arrastró {arrastrados}"
     if nombre == "no_recomienda":
         return not items, "sin productos recomendados"
     if nombre == "diagnostico_presupuesto":

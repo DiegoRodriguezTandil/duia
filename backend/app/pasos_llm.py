@@ -17,9 +17,12 @@ SISTEMA_INTERPRETE = f"""Sos el Intérprete de un asistente de vestuario de la t
 de la persona en datos estructurados, usando la conversación previa y las preferencias ya conocidas como contexto.
 
 Reglas:
-- intencion: nueva_busqueda | cambio_preferencia (cambia algo ya dicho: color, presupuesto, talle...) |
+- intencion: nueva_busqueda (primer pedido, o el evento pasa a ser OTRO: arranca de cero) |
+  cambio_preferencia (cambia algo del MISMO evento: color, presupuesto, talle, prenda...) |
   pedir_alternativa ("otra opción", "mostrame otro") | responde_pregunta (contesta lo que el asistente preguntó) |
   fuera_de_tema (no tiene que ver con elegir ropa para una fiesta).
+  Si cambia el tipo de evento ("cambio de planes, ahora es un cumpleaños", "en realidad es para una graduación"), es
+  nueva_busqueda aunque use la palabra "cambio". Aclarar o corregir el horario de un casamiento NO es otro evento.
 - Completá SOLO lo que dice o cambia el último mensaje; lo demás dejalo en null / lista vacía.
 - evento: UNA de estas claves: {', '.join(k for k in EVENTOS if k != "otro")}.
   Un evento de trabajo o una cena de fin de año de la empresa = evento_corporativo; una recibida o fiesta de egresados
@@ -30,7 +33,8 @@ Reglas:
   (hemisferio sur): enero es verano, julio es invierno.
 - talle: uno de {', '.join(TALLES)} (mayúsculas). presupuesto: entero en pesos, sin símbolos ("280 mil" = 280000).
 - Categorías (claves fijas): {', '.join(CATEGORIAS)}. Sinónimos: blazer = saco, calzado = zapatos, moño = corbata.
-- prendas_propias: lo que la persona YA tiene (categoria + descripcion). Si no encaja en ninguna categoría, no la incluyas.
+- prendas_propias: lo que la persona YA tiene (categoria + descripcion), SOLO si la nombra en el último mensaje. Las de
+  mensajes anteriores ya están guardadas: no las repitas. Si no encaja en ninguna categoría, no la incluyas.
 - prendas_buscadas: categorías que quiere COMPRAR. Si no lo dice pero menciona prendas propias, inferí 1 o 2 que
   las completen (tiene pantalón negro → ["saco", "camisa"]; tiene vestido → ["zapatos"]). Si no lo dice y no hay
   prendas propias de donde deducirlo, dejala vacía: el sistema le va a preguntar. Nunca inventes una por defecto.
@@ -67,8 +71,21 @@ def interpretar(texto: str, historial: list[str], previas: dict) -> dict:
     return normalizar(invocar_estructurado(Preferencias, SISTEMA_INTERPRETE, usuario))
 
 
-def fusionar(previas: dict, nuevas: dict) -> dict:
-    """La conversación manda: lo nuevo pisa lo anterior; lo no mencionado se conserva."""
+# Datos de la persona, no del pedido: sobreviven a una búsqueda nueva.
+CAMPOS_DE_LA_PERSONA = ("talle",)
+
+
+def fusionar(previas: dict, nuevas: dict, pregunta_pendiente: bool = False) -> dict:
+    """La conversación manda: lo nuevo pisa lo anterior; lo no mencionado se conserva.
+
+    Excepción: una búsqueda nueva arranca de cero salvo los datos de la persona (talle), para no arrastrar
+    detalles, prendas ni horario del pedido anterior. El LLM clasifica la intención; el código decide qué se borra.
+    Si el turno anterior fue una pregunta del Validador, el mensaje probablemente la está contestando: no se borra nada
+    aunque el Intérprete lo haya clasificado como búsqueda nueva, salvo que nombre un evento distinto (eso sí es otro pedido).
+    """
+    cambia_evento = nuevas.get("evento") is not None and nuevas.get("evento") != previas.get("evento")
+    if nuevas.get("intencion") == "nueva_busqueda" and (not pregunta_pendiente or cambia_evento):
+        previas = {k: previas[k] for k in CAMPOS_DE_LA_PERSONA if k in previas}
     out = dict(previas)
     for k in ("evento", "momento", "temporada", "talle", "presupuesto", "detalles"):
         if nuevas.get(k) is not None:

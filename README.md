@@ -46,7 +46,7 @@ Pestañas **Conjunto** (prendas propias vs catálogo, total, explicación, citas
 ## Repetir la validación
 
 ```bash
-make eval        # 9 casos: chequeos automáticos contra MongoDB + LLM juez (gpt-oss-20b)
+make eval        # 10 casos: chequeos automáticos contra MongoDB + LLM juez (gpt-oss-20b)
 ```
 Genera `backend/eval/resultados/resultados.md` y `.json` (entrada, esperado, observado, chequeos, juez). Detalle en [`docs/specs/08-evaluacion.md`](docs/specs/08-evaluacion.md).
 
