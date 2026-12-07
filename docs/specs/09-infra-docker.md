@@ -29,7 +29,7 @@ make reset               # empezar de cero (borra datos)
 | `make start` dice "Falta GROQ_API_KEY" | `.env` sin clave | completarla |
 | `seed` falla en Chroma | versión servidor ≠ cliente | alinear `CHROMA_VERSION` y `pyproject.toml`; `make reset && make start` |
 | Backend `/api/health` → `groq_api_key: false` | `.env` no se leyó | reiniciar: `docker compose up -d backend` |
-| 503 en `/api/chat` con `RateLimitError` | límite gratuito de Groq | esperar; cada integrante usa su propia key |
+| 503 en `/api/chat` con `RateLimitError` | límite gratuito de Groq (`gpt-oss-120b`: 8000 tokens/min) | el cliente reintenta solo (`max_retries=6` en `llm.py`); si persiste, esperar un minuto; cada integrante usa su propia key |
 | Resultados vacíos en el chat | umbral alto para tus embeddings | `make umbral` y ajustar `UMBRAL_SCORE` en `.env` |
 | Cambié `data/` y no se ve | falta recargar | `make seed` |
 

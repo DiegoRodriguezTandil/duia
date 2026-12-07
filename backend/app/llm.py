@@ -14,7 +14,7 @@ def get_llm(model: str | None = None, temperature: float = 0.0):
         model=model or config.GROQ_MODEL,
         temperature=temperature,
         api_key=config.GROQ_API_KEY,
-        max_retries=2,
+        max_retries=6,  
     )
 
 
