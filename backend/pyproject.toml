@@ -12,6 +12,7 @@ dependencies = [
   "chromadb==1.5.9",
   "sentence-transformers>=3.0",
   "numpy>=1.26",
+  "langchain>=1.0",
   "langchain-core>=0.3",
   "langchain-groq>=0.3",
   "langgraph>=0.4",

@@ -27,7 +27,12 @@ Entrada: solo candidatos **relevantes** (aprobados por Check Relevance), verific
 Fairness por talle (cobertura): se puede calcular sobre `productos.json` — fracción de categorías con ≥1 producto con stock en cada talle y precio medio del más barato. Es un análisis **del catálogo** (no hay atributos de personas). Pendiente de ejecutar y reportar en el INFORME.
 
 ## Negociador (agente)
-Orden: 1) mismo producto en otro talle · 2) otro producto dentro del presupuesto · 3) subir presupuesto diciendo cuánto · 4) otra prenda. Hasta 2 opciones; siempre termina preguntando. Si inventa un id → el Verificador de respuesta lo reemplaza por el texto determinista (`_fallback_negociacion`).
+Orden: 1) mismo producto en otro talle · 2) otro producto dentro del presupuesto · 3) subir presupuesto diciendo cuánto · 4) otra prenda. Hasta 2 opciones; siempre termina preguntando.
+
+- **Dónde busca:** en todo el catálogo apto para el evento (`ids_aptos`: formalidad mínima y temporada, según la metadata de Chroma), no solo entre los candidatos que fallaron. Estas alternativas no pasan por el criterio blando (color, estilo).
+- **Quién escribe qué:** el agente (`create_agent`) devuelve una `Propuesta` estructurada (tipo + id y talle por categoría). `validar_opcion` la verifica contra Mongo (id apto, stock en el talle, presupuesto según el tipo) y calcula el total; `redactar` escribe el texto. El LLM no escribe precios, stock ni totales.
+- **Respaldo:** si el agente falla o no deja opciones válidas, `opciones_de_respaldo` las genera por código (no genera `otra_prenda`). Si tampoco hay ninguna, se informa en qué otros talles existe el producto, cuando corresponde.
+- `_fallback_negociacion` (`grafo.py`) queda solo para errores de infraestructura.
 
 ## Conexión
 `MONGODB_URI` / `MONGODB_DB` del `.env`. Docker: `mongodb://mongo:27017`. Atlas: URI `mongodb+srv://…` y habilitar IP en Network Access; usuario `catedra_tp6` con `readWrite` solo sobre `outfits_tp`.

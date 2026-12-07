@@ -20,7 +20,7 @@ Leer `docs/specs/04-inventario-mongo.md`.
 4. `make seed && make eval`.
 
 ## Negociador
-Tools: `consultar_inventario(id)` y `buscar_alternativas(categoria, precio_max?)` (limitada a `ids_permitidos`, el talle ya viene fijo). Orden: otro talle → otro producto en presupuesto → subir presupuesto diciendo cuánto → otra prenda. Hasta 2 opciones, siempre pregunta. Si cita un id inexistente, el verificador lo reemplaza.
+Tools: `consultar_inventario(ids)` y `buscar_alternativas(categoria, precio_max?)` (limitada a `ids_aptos`: formalidad y temporada; el talle ya viene fijo). Orden: otro talle → otro producto en presupuesto → subir presupuesto diciendo cuánto → otra prenda. Hasta 2 opciones, siempre pregunta. El agente solo propone ids y talles: `validar_opcion` verifica contra Mongo y `redactar` escribe precios y totales. Si cambia el diagnóstico, actualizar también `redactar`.
 
 ## Verificación manual
 `curl localhost:8000/api/productos/SAC-002` · `curl "localhost:8000/api/catalogo?categoria=saco&talle=M"`.

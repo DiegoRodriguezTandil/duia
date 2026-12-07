@@ -70,7 +70,8 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 - Datos sintéticos y catálogo chico (80 productos); los resultados no generalizan a un catálogo real.
 - Sin perfil de usuario ni filtrado colaborativo (sin datos de usuarios).
 - Sin fotos de prendas propias (modelo no multimodal).
-- El Verificador de respuesta valida ids, no montos en texto libre del Negociador.
+- El Verificador de respuesta valida ids, no montos en texto libre del Recomendador.
+- Las alternativas del Negociador cumplen formalidad y temporada, pero no se filtran por color ni estilo.
 - Variabilidad del LLM: un mismo caso puede variar entre corridas.
 - Umbral de score calibrado sobre 10 consultas etiquetadas a mano.
 

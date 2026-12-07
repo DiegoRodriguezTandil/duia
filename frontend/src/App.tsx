@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { borrarSesion, enviar, recuperarSesion, salud } from './api'
 import CatalogoView from './components/CatalogoView'
 import ChatPanel from './components/ChatPanel'
@@ -28,6 +28,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [estadoSistema, setEstadoSistema] = useState<Health | null>(null)
 
+  const generacion = useRef(0) // se incrementa al reiniciar: las respuestas de pedidos anteriores se descartan
+
   const refrescarSalud = useCallback(() => salud().then(setEstadoSistema).catch(() => setEstadoSistema(null)), [])
 
   useEffect(() => {
@@ -43,6 +45,7 @@ export default function App() {
   }, [])
 
   const alEnviar = async (texto: string) => {
+    const g = generacion.current
     setError(null)
     setCargando(true)
     setTurnos((t) => [...t, { rol: 'usuario', texto }])
@@ -50,25 +53,30 @@ export default function App() {
     try {
       const r = await enviar(texto, sesion)
       const segundos = (performance.now() - inicio) / 1000
+      if (g !== generacion.current) return // la conversación se reinició mientras esperaba
       setSesion(r.session_id)
       localStorage.setItem(CLAVE, r.session_id)
       setTurnos((t) => [...t, { rol: 'asistente', texto: r.respuesta, segundos }])
       setUltima(r)
     } catch (e) {
+      if (g !== generacion.current) return
       setError(e instanceof Error ? e.message : 'Error desconocido')
     } finally {
-      setCargando(false)
+      if (g === generacion.current) setCargando(false)
     }
   }
 
   const nueva = async () => {
-    if (sesion) await borrarSesion(sesion).catch(() => undefined)
+    generacion.current += 1
+    const anterior = sesion
     localStorage.removeItem(CLAVE)
     setSesion(null)
+    setCargando(false)
     setTurnos([])
     setUltima(null)
     setError(null)
     setPestana('chat')
+    if (anterior) await borrarSesion(anterior).catch(() => undefined) // si falla, igual queda una conversación nueva
   }
 
   return (
@@ -104,7 +112,7 @@ export default function App() {
               <p>El asistente recuerda lo que le dijiste y lo mantiene aunque pidas otra alternativa o cambies de idea. Precio, talle y stock salen siempre de la base de datos.</p>
             </div>
             <div className="cols c2">
-              <ChatPanel turnos={turnos} cargando={cargando} error={error} sugerencias={ultima?.sugerencias ?? []} ejemplos={EJEMPLOS} onEnviar={alEnviar} />
+              <ChatPanel turnos={turnos} cargando={cargando} error={error} sugerencias={ultima?.sugerencias ?? []} ejemplos={EJEMPLOS} onEnviar={alEnviar} onReiniciar={nueva} />
               <ContextPanel ctx={ultima?.contexto ?? null} salud={estadoSistema} />
             </div>
           </>

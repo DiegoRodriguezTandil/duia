@@ -6,6 +6,7 @@ Flujo: Intérprete → Validador → Estilista (agente) → Check Relevance (+Re
 Entre nodos viajan solo datos estructurados. El lenguaje natural aparece en el mensaje del usuario y en la respuesta final.
 Las salidas que terminan el turno esperan al usuario; el estado queda guardado en MongoDB (conversaciones).
 """
+import logging
 from functools import lru_cache
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -14,8 +15,10 @@ from langgraph.graph import END, START, StateGraph
 from . import config, inventario, rag, relevancia
 from .contrato import Estado, nombre_evento
 from .estilista import ejecutar_estilista
-from .negociador import negociar
+from .negociador import ids_aptos, negociar
 from .pasos_llm import fusionar, interpretar, recomendar, verificar_respuesta
+
+log = logging.getLogger("hilvan")
 
 CAMPOS_TRANSITORIOS = {"busquedas": {}, "verificados": {}, "conjunto": [], "diagnostico": {}, "respuesta": "", "ui": {}, "guias_citadas": [], "ranking": {}}
 
@@ -198,13 +201,14 @@ def _fallback_negociacion(diag: dict, prefs: dict) -> str:
 
 def n_negociador(s: Estado) -> dict:
     prefs, ver, b, diag = s["preferencias"], s["verificados"], s["busquedas"], s["diagnostico"]
-    permitidos = sorted({c["id"] for cat in prefs["prendas_buscadas"] for c in b[cat]["resultados"]})
-    texto, ids_tools = None, set()
+    candidatos = sorted({c["id"] for cat in prefs["prendas_buscadas"] for c in b[cat]["resultados"]})
+    texto, ids_ofrecidos = None, set()
     try:
-        texto, ids_tools = negociar(prefs, diag, permitidos)
+        aptos = ids_aptos(b["_meta"]["formalidad_min"], prefs.get("temporada"))
+        texto, ids_ofrecidos = negociar(prefs, diag, candidatos, aptos)
     except Exception:
-        pass
-    ok, _ = verificar_respuesta(texto or "", set(ver) | ids_tools)
+        log.exception("Negociador: se usa el texto determinista")
+    ok, _ = verificar_respuesta(texto or "", set(ver) | ids_ofrecidos)
     if not texto or not ok:  # verificador de respuesta: nada de ids inventados
         texto = _fallback_negociacion(diag, prefs)
     if diag["restriccion"] == "presupuesto":

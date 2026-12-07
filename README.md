@@ -107,4 +107,5 @@ Ramas `rag` (A), `inventario` (B), `grafo` (C) con pull requests revisados por o
 - `UMBRAL_SCORE` (0.25) es un valor inicial: calibrar con `make umbral`.
 - Sin perfil de usuario ni filtrado colaborativo (no hay datos de usuarios).
 - Sin carga de fotos de prendas propias (el modelo no es multimodal).
-- El Verificador de respuesta valida ids, no montos escritos en texto libre por el Negociador.
+- El Verificador de respuesta valida ids, no montos escritos en texto libre por el Recomendador.
+- Las alternativas del Negociador cumplen formalidad y temporada, pero no se filtran por color ni estilo.
