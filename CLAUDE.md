@@ -36,7 +36,7 @@ Requiere `.env` con `GROQ_API_KEY` (ver `.env.example`). El `.env` real **nunca 
 ## Estructura
 ```
 data/productos.json      fuente única: id, nombre, descripcion, metadata, precio, stock  → alimenta Chroma y Mongo
-data/guias/*.md          una guía por evento (front matter: evento, formalidad_min); un chunk por sección "##"
+data/guias/*.md          una guía por clave de evento (front matter: evento, formalidad_min); un chunk por sección "##"
 backend/app/             PLANO, un archivo por responsabilidad (no crear subcarpetas ni capas extra)
   contrato.py            (los 3) esquemas, estado y firmas acordadas
   config.py · llm.py     (C) env, ChatGroq, embeddings, invocar_estructurado
@@ -62,7 +62,7 @@ docs/specs/              especificaciones (leer antes de cambiar comportamiento)
 9. **Orden del Negociador:** otro talle → otro producto en presupuesto → subir presupuesto (diciendo cuánto) → otra prenda; hasta 2 opciones y siempre pregunta.
 10. **No hay tests unitarios** (acuerdo del grupo, fuera de scope). Sí hay evaluación de ≥5 casos (`make eval`) con checks automáticos + LLM juez distinto del modelo del agente y revisión manual de al menos una evaluación.
 11. **Specs siempre al día (SIEMPRE):** todo cambio de código, datos o contrato actualiza `docs/specs/` (y CLAUDE.md/skills si corresponde) **en el mismo cambio**. Si el código y el spec difieren, el spec dice cuál es el estado actual y cuál el diseño acordado pendiente.
-12. **Eventos y categorías son claves fijas** (la guía define 9 claves de evento; `CATEGORIAS` define 8 categorías): nada de texto libre en el contrato. Estado y cambios pendientes en `docs/specs/02-contrato-datos.md`.
+12. **Eventos y categorías son claves fijas** (`EVENTOS`: 9 claves incluido `otro`; `CATEGORIAS`: 8): nada de texto libre en el contrato. Detalle en `docs/specs/02-contrato-datos.md`.
 13. **Secretos:** nada de claves en código, specs ni commits. Cada integrante usa su propia key de Groq.
 
 ## Desviaciones respecto de `TP6_Acuerdos_del_grupo.pdf`

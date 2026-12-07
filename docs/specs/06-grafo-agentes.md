@@ -8,7 +8,7 @@
 ## Nodos y rutas (`grafo.py`)
 | Nodo | Hace | Termina el turno cuando |
 |---|---|---|
-| `interprete` | `Preferencias` del último mensaje + contexto; `fusionar`; reinicia campos transitorios. `evento` es texto libre hoy; pasará a una de las 9 claves fijas de la guía | `fuera_de_tema` |
+| `interprete` | `Preferencias` del último mensaje + contexto; `fusionar`; reinicia campos transitorios. `evento` es una de las 9 claves fijas (`otro` si no encaja) | `fuera_de_tema` |
 | `validador` | exige evento, talle y presupuesto, **todos juntos** en una pregunta; default `prendas_buscadas = [saco]` (hoy también cuando la prenda pedida no es una categoría válida; diseño pendiente: preguntar, ver `02-contrato-datos.md`) | faltan datos |
 | `estilista` | agente: 1 búsqueda de guía + 1 por categoría; red de seguridad por código si omite alguna | — |
 | `relevancia` | `evaluar_categoria` por categoría (2 capas + Rewrite) | — |

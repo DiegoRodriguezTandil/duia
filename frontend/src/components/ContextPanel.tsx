@@ -1,4 +1,4 @@
-import { dinero, mayus, NOMBRE_CATEGORIA } from '../format'
+import { dinero, mayus, NOMBRE_CATEGORIA, NOMBRE_EVENTO } from '../format'
 import type { Contexto, Health } from '../types'
 import Swatch from './Swatch'
 
@@ -6,7 +6,7 @@ const vacio = <span className="muted">—</span>
 
 export default function ContextPanel({ ctx, salud }: { ctx: Contexto | null; salud: Health | null }) {
   const filas: [string, React.ReactNode][] = [
-    ['Evento', ctx?.evento ? mayus(ctx.evento) : vacio],
+    ['Evento', ctx?.evento ? (NOMBRE_EVENTO[ctx.evento] ?? mayus(ctx.evento)) : vacio],
     ['Momento', ctx?.momento ? (ctx.momento === 'noche' ? 'Noche' : 'Día') : vacio],
     ['Temporada', ctx?.temporada ? mayus(ctx.temporada) : vacio],
     ['Talle', ctx?.talle ?? vacio],

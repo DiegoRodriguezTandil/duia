@@ -22,14 +22,6 @@ class NuevaQuery(BaseModel):
     query: str = Field(description="nueva descripción de la prenda ideal, en español")
 
 
-def formalidad_minima(guias: list[dict]) -> int | None:
-    """Formalidad mínima del evento: la declara la guía específica más parecida (no la general)."""
-    especificas = [g for g in guias if g.get("evento") != "general" and g["score"] >= config.UMBRAL_GUIA]
-    if not especificas:
-        return None
-    return max(especificas, key=lambda g: g["score"])["formalidad_min"]
-
-
 def reglas_duras(candidatos: list[dict], categoria: str, formalidad_min: int | None, umbral: float, temporada: str | None = None):
     """Verificaciones objetivas sobre la metadata de la ficha (no dependen del LLM)."""
     ok, descartados = [], []

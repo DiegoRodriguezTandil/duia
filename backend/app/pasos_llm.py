@@ -5,7 +5,7 @@ import unicodedata
 
 from pydantic import BaseModel, Field
 
-from .contrato import CATEGORIAS, TALLES, Preferencias
+from .contrato import CATEGORIAS, EVENTOS, TALLES, Preferencias
 from .llm import invocar_estructurado
 
 SINONIMOS = {
@@ -28,7 +28,10 @@ Reglas:
   pedir_alternativa ("otra opción", "mostrame otro") | responde_pregunta (contesta lo que el asistente preguntó) |
   fuera_de_tema (no tiene que ver con elegir ropa para una fiesta).
 - Completá SOLO lo que dice o cambia el último mensaje; lo demás dejalo en null / lista vacía.
-- evento: texto corto en minúsculas ("casamiento", "gala", "cumpleaños", "bautismo", "graduación", "evento de trabajo", "fiesta en la playa").
+- evento: UNA de estas claves exactas: {', '.join(EVENTOS)}.
+  casamiento_dia / casamiento_noche según el momento (si dice "casamiento" sin momento, dejá evento en null);
+  cumpleanos (cumpleaños); evento_corporativo (trabajo, oficina, reunión de negocios); fiesta_casual (juntada, asado,
+  fiesta informal, fiesta en la playa); gala (etiqueta rigurosa); graduacion; bautismo; otro = no encaja en ninguna.
 - momento: "dia" o "noche". temporada: "verano", "invierno", "otoño" o "primavera". Estamos en Argentina
   (hemisferio sur): enero es verano, julio es invierno.
 - talle: uno de {', '.join(TALLES)} (mayúsculas). presupuesto: entero en pesos, sin símbolos ("280 mil" = 280000).
@@ -43,6 +46,8 @@ def normalizar(p: Preferencias) -> dict:
     if d["talle"]:
         t = d["talle"].strip().upper()
         d["talle"] = t if t in TALLES else None
+    if d["evento"] and d["evento"] not in EVENTOS:
+        d["evento"] = "otro"
     if d["momento"]:
         m = _sin_tildes(d["momento"].lower())
         d["momento"] = "noche" if "noche" in m else "dia" if "dia" in m else None

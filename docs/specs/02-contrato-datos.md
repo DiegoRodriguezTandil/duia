@@ -6,9 +6,9 @@ Fuente de verdad en código: `backend/app/contrato.py`. Cambios = acuerdo de los
 `CATEGORIAS = saco, camisa, pantalon, vestido, falda, blusa, zapatos, corbata` · `TALLES = XS, S, M, L, XL` · formalidad 1 (muy informal) a 5 (etiqueta).
 
 ## `Preferencias` (salida del Intérprete)
-`intencion` (`nueva_busqueda | cambio_preferencia | pedir_alternativa | responde_pregunta | fuera_de_tema`), `evento`, `momento` (`dia|noche`), `temporada`, `talle`, `presupuesto` (int, ARS), `prendas_propias [{categoria, descripcion}]`, `prendas_buscadas [categoria]`, `detalles` (color/tela).
+`intencion` (`nueva_busqueda | cambio_preferencia | pedir_alternativa | responde_pregunta | fuera_de_tema`), `evento` (clave fija, ver *Eventos*), `momento` (`dia|noche`), `temporada`, `talle`, `presupuesto` (int, ARS), `prendas_propias [{categoria, descripcion}]`, `prendas_buscadas [categoria]`, `detalles` (color/tela).
 
-> **`evento` hoy es texto libre** ("casamiento", "gala", "cumpleaños"…; el Intérprete no lo normaliza) y la formalidad mínima se infiere por similitud con las guías (ver `03-rag-chroma.md`). **Cambio acordado (pendiente de código):** la guía pasa a **9 claves fijas** de evento, cada una con su `formalidad_min`; el Intérprete deberá devolver una de esas claves (enum) y la formalidad se obtendrá por búsqueda directa de la clave, sin similitud. Hasta que se implemente, vale el comportamiento libre descrito arriba.
+> `evento` ya **no es texto libre**: es una de las 9 claves fijas de la sección *Eventos* (el Intérprete devuelve la clave; `normalizar` convierte cualquier otro valor en `otro`).
 
 **Fusión (`fusionar`)**: lo nuevo pisa lo anterior; lo no mencionado se conserva; `prendas_propias` se acumula. La conversación manda.
 
@@ -27,6 +27,27 @@ armar_conjuntos(verificados, presupuesto, prendas_buscadas) -> {"viable", "conju
 ```
 `score` = 1 − distancia coseno. `diagnostico.restriccion ∈ {sin_candidatos, stock, presupuesto}`.
 
+## Eventos (claves fijas)
+`Evento = Literal[...]` en `backend/app/contrato.py` (`EVENTOS`), 9 claves: `casamiento_dia`, `casamiento_noche`, `cumpleanos`, `evento_corporativo`, `fiesta_casual`, `gala`, `graduacion`, `bautismo`, `otro`.
+
+| Clave | `formalidad_min` (guía) | Guía |
+|---|---|---|
+| `casamiento_dia` | 2 | `casamiento_dia.md` |
+| `casamiento_noche` | 4 | `casamiento_noche.md` |
+| `cumpleanos` | 1 | `cumpleanos.md` |
+| `evento_corporativo` | 2 | `evento_corporativo.md` |
+| `fiesta_casual` | 1 | `fiesta_casual.md` (incluye fiesta en la playa / al aire libre) |
+| `gala` | 5 | `gala.md` |
+| `graduacion` | 4 | `graduacion.md` |
+| `bautismo` | 3 | `bautismo.md` |
+| `otro` | — (sin mínimo) | no tiene; se apoya en las fichas y en `colores_y_telas.md` (`evento: general`) |
+
+- **Mapeo:** "casamiento" sin momento no define evento (el validador lo pide); con momento va a `casamiento_dia` / `casamiento_noche`. Lo que no encaja en ninguna clave es `otro` y **no se pregunta**: se responde con una advertencia visible («no aplico formalidad mínima»).
+- **Formalidad mínima:** lookup exacto por clave (`rag.formalidad_evento`), sin similitud ni `UMBRAL_GUIA`. Los valores de la tabla son los de `data/guias/*.md` hoy; la tabla y los archivos deben coincidir.
+- **Validación al indexar:** `rag.indexar_guias` falla si una guía declara un `evento` fuera de las claves (salvo `general`).
+- Se quitaron las guías `cena_cocktail` y `fiesta_playa`: ya no son claves (un cóctel o una cena son `otro`; la playa quedó dentro de `fiesta_casual`).
+- Si se agrega o quita una clave: `contrato.py`, la guía correspondiente, el prompt del Intérprete (`pasos_llm.py`), `NOMBRE_EVENTO` en `frontend/src/format.ts`, `ocasiones` de `productos.json` y esta tabla.
+
 ## Categorías (claves fijas)
 Conjunto cerrado de 8 claves, fuente de verdad `CATEGORIAS` en `backend/app/contrato.py`: `saco`, `camisa`, `pantalon`, `vestido`, `falda`, `blusa`, `zapatos`, `corbata` (prefijo de id: SAC, CAM, PAN, VES, FAL, BLU, ZAP, COR). Se usan en: catálogo (`productos.json`), filtro de Chroma/Mongo, validación de `/api/catalogo` (422 si no es una clave), `Preferencias.prendas_buscadas` y `prendas_propias[].categoria`, y el frontend (`Swatch.tsx`, `format.ts`).
 
@@ -43,8 +64,8 @@ Conjunto cerrado de 8 claves, fuente de verdad `CATEGORIAS` en `backend/app/cont
 Id: `ABC-123` (3 letras de categoría + 3 dígitos). `temporada ∈ {verano, invierno, media estación, todo el año}` (`media estación` y `todo el año` valen para cualquier época). `ocasiones` ∈ {casamiento_dia, casamiento_noche, gala, graduacion, bautismo, evento_corporativo, cumpleanos, fiesta_casual}.
 Origen: catálogo de Martin; `backend/scripts/importar_productos.py` lo convierte (temporadas con `_` → con espacios, agrega `color_hex`) y valida.
 
-### `data/guias/*.md` (hoy 11 guías: una por evento más `colores_y_telas`, `cena_cocktail` y `fiesta_playa`)
-**Cambio acordado:** el responsable del RAG **sobrescribe `data/guias/` con una guía de 9 claves fijas de evento** (lista exacta: **[COMPLETAR con las 9 claves]**). Las guías actuales son provisorias.
+### `data/guias/*.md` (9 guías: 8 eventos + `colores_y_telas`)
+Una guía por clave de evento (ver *Eventos*), más `colores_y_telas.md` (`evento: general`). El responsable del RAG puede sobrescribir el contenido; deben mantenerse las claves y los `formalidad_min` de la tabla.
 Front matter `evento`, `formalidad_min`; secciones `##` = un chunk cada una. `colores_y_telas.md` es `evento: general` (no define formalidad mínima).
 
 ### MongoDB `outfits_tp`

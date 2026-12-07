@@ -10,6 +10,7 @@ from pathlib import Path
 import chromadb
 
 from . import config
+from .contrato import EVENTOS
 from .llm import embed
 
 COL_PRODUCTOS = "productos"
@@ -70,6 +71,15 @@ def buscar_productos(query: str, categoria: str, excluir_ids: list[str] | None =
             continue
         out.append(_meta_a_producto(id_, doc, meta, dist))
     return out[: config.K_PRODUCTOS]
+
+
+def formalidad_evento(evento: str | None) -> int | None:
+    """formalidad_min declarada por la guía de la clave `evento` (lookup exacto). None si no hay guía (p. ej. "otro")."""
+    if not evento or evento == "otro":
+        return None
+    res = coleccion(COL_GUIAS).get(where={"evento": evento}, include=["metadatas"], limit=1)
+    metas = res.get("metadatas") or []
+    return int(metas[0]["formalidad_min"]) if metas else None
 
 
 def buscar_guia_estilo(query: str) -> list[dict]:
@@ -152,6 +162,9 @@ def indexar_productos(productos: list[dict]) -> int:
 def indexar_guias(directorio: Path) -> int:
     col = coleccion(COL_GUIAS, recrear=True)
     chunks = [c for f in sorted(directorio.glob("*.md")) for c in parsear_guia(f)]
+    invalidos = {c["meta"]["evento"] for c in chunks} - set(EVENTOS) - {"general"}
+    if invalidos:
+        raise ValueError(f"Guías con evento fuera de las claves fijas {EVENTOS}: {sorted(invalidos)}")
     col.add(
         ids=[c["id"] for c in chunks],
         documents=[c["texto"] for c in chunks],

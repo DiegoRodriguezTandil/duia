@@ -11,7 +11,7 @@ from functools import lru_cache
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
 
-from . import config, inventario, relevancia
+from . import config, inventario, rag, relevancia
 from .contrato import Estado
 from .estilista import ejecutar_estilista
 from .negociador import negociar
@@ -69,8 +69,13 @@ def n_estilista(s: Estado) -> dict:
 def n_relevancia(s: Estado) -> dict:
     prefs = s["preferencias"]
     guias = [g for g in s["guias_citadas"] if g["score"] >= config.UMBRAL_GUIA]
-    fmin = relevancia.formalidad_minima(guias)
-    advertencias = [] if guias else [f"No encontré una guía de estilo para «{prefs.get('evento')}»: la selección se apoya solo en las fichas de producto."]
+    evento = prefs.get("evento")
+    fmin = rag.formalidad_evento(evento)  # lookup exacto por clave de evento
+    advertencias = []
+    if evento == "otro":
+        advertencias.append("Tu evento no encaja en los tipos que conozco: no aplico formalidad mínima y me apoyo en las fichas y la guía general.")
+    elif fmin is None:
+        advertencias.append(f"No encontré una guía de estilo para «{evento}»: la selección se apoya solo en las fichas de producto.")
     out = {}
     for cat in prefs["prendas_buscadas"]:
         b = s["busquedas"][cat]

@@ -2,7 +2,7 @@
 
 Si cambia algo acá, se avisa al grupo: A (rag.py), B (inventario.py) y C (grafo) dependen de estas firmas.
 """
-from typing import Annotated, TypedDict
+from typing import Annotated, Literal, TypedDict, get_args
 
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
@@ -13,6 +13,11 @@ TALLES = ["XS", "S", "M", "L", "XL"]
 TEMPORADAS = ["verano", "invierno", "media estación", "todo el año"]
 TEMPORADAS_NEUTRAS = ("todo el año", "media estación")
 # formalidad: 1 (muy informal) a 5 (etiqueta)
+
+# Eventos: claves fijas (la guía de data/guias/ define una por clave, salvo "otro"). Ver docs/specs/02-contrato-datos.md.
+Evento = Literal["casamiento_dia", "casamiento_noche", "cumpleanos", "evento_corporativo",
+                 "fiesta_casual", "gala", "graduacion", "bautismo", "otro"]
+EVENTOS = list(get_args(Evento))
 
 INTENCIONES = ["nueva_busqueda", "cambio_preferencia", "pedir_alternativa", "responde_pregunta", "fuera_de_tema"]
 
@@ -28,7 +33,7 @@ class Preferencias(BaseModel):
         default="nueva_busqueda",
         description="nueva_busqueda | cambio_preferencia | pedir_alternativa | responde_pregunta | fuera_de_tema",
     )
-    evento: str | None = Field(default=None, description="casamiento, gala, cumpleaños, cena, fiesta en la playa...")
+    evento: Evento | None = Field(default=None, description="clave del tipo de evento; \"otro\" si no encaja en ninguna")
     momento: str | None = Field(default=None, description="dia | noche")
     temporada: str | None = Field(default=None, description="verano | invierno | otoño | primavera")
     talle: str | None = Field(default=None, description="XS | S | M | L | XL")

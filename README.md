@@ -70,7 +70,7 @@ Arquitectura, diagramas y decisiones: [`docs/specs/01-arquitectura.md`](docs/spe
 ## Datos y persistencia
 
 - `data/productos.json`: 80 productos sintéticos (8 categorías × 10, formalidad 1–5, stock por talle XS–XL; catálogo de Martin, convertido con `backend/scripts/importar_productos.py`). Alimenta Chroma (descripción y metadata) y MongoDB (precio y stock), con el mismo id.
-- `data/guias/*.md`: 7 guías de estilo; cada una declara la formalidad mínima del evento.
+- `data/guias/*.md`: 9 guías de estilo (8 eventos + una general); cada guía de evento declara su formalidad mínima.
 - Procedencia: datos **sintéticos** escritos para este trabajo; la tienda es ficticia.
 - Operaciones NoSQL: verificar stock/precio (`$in`), buscar alternativas (`stock.<talle> > 0`, `precio <= tope`) y guardar/recuperar el estado de la conversación (checkpointer).
 

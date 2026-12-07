@@ -12,3 +12,6 @@ Libre elección; los estampados y colores vivos son bienvenidos.
 
 ## Temporada
 Lino, viscosa y algodón en verano; franela, punto y cuero ecológico en invierno.
+
+## Fiesta en la playa o al aire libre
+Telas livianas y colores claros: lino blanco roto o beige, chino, vestidos floreados; calzado: sandalias, alpargatas o zapatillas blancas. Evitar terciopelo, lana y colores muy oscuros, que resultan pesados con el calor.

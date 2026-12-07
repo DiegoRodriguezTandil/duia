@@ -30,7 +30,7 @@ flowchart TD
 | FastAPI | interfaz de prueba con `/docs` | Streamlit (acordado inicialmente): se eligió API + React por el frontend a medida |
 
 ## 3. RAG y corpus (A)
-- Corpus: 80 fichas de producto (catálogo de Martin) y 11 guías (37 chunks). Datos sintéticos. Detalle en `docs/specs/03-rag-chroma.md`.
+- Corpus: 80 fichas de producto (catálogo de Martin) y 9 guías (33 chunks). Datos sintéticos. Detalle en `docs/specs/03-rag-chroma.md`.
 - Estrategia: Chroma con coseno, embeddings multilingües; Check Relevance en dos capas (reglas duras + criterio blando) y Rewrite (≤2 reintentos); evidencia insuficiente → no responde; falta solo la guía → advertencia.
 - Métricas de recuperación (`make umbral`): **[COMPLETAR]** Recall@1/3/5 = … · MRR = … · umbral elegido = … (criterio: …).
 
