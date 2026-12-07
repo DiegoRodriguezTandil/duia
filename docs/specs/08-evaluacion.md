@@ -1,0 +1,33 @@
+# 08 · Evaluación y validación
+
+Requisito: ≥5 casos con entrada, resultado esperado, salida observada y resultado de la validación; evaluar si recuperó evidencia pertinente, si la respuesta se apoya en ella y si eligió la acción adecuada; informar ≥1 hallazgo concreto.
+
+## Casos (`backend/eval/casos.json`)
+| Id | Tipo | Entrada resumida | Esperado |
+|---|---|---|---|
+| C1 | típico | casamiento de noche en enero, saco+camisa, talle M, $280.000, pantalón negro propio | `recomendacion`; stock en M; total ≤ presupuesto; cita guías |
+| C2 | dato faltante | "casamiento de noche, necesito un saco" | `faltan_datos`; pide talle **y** presupuesto en una pregunta |
+| C3 | evidencia insuficiente | gala de invierno, falda, S, $150.000 | `sin_evidencia` (ninguna falda llega a formalidad 5) |
+| C4 | restricción incumplida | saco para casamiento, XL, $100.000 | `restriccion` = presupuesto, con `falta` y pregunta |
+| C5 | otra alternativa | C1 + "mostrame otra alternativa" | saco distinto; conserva talle/presupuesto |
+| C6 | cambio de preferencia | C1 + "el azul no me convence, ¿verde oscuro?" | saco verde con stock en M; conserva contexto |
+| C7 | fuera de tema | "¿capital de Francia?" | `fuera_de_tema`; no recomienda |
+
+## Validación en dos capas (`make eval`)
+1. **Automática (código, contra MongoDB):** `estado`, `precio_stock_mongo` (precio, talle y stock del conjunto coinciden con Mongo), `dentro_presupuesto`, `ids_existentes`, `cita_guia`, `pregunta_final`, `pide_talle_y_presupuesto`, `no_recomienda`, `diagnostico_presupuesto`, `conserva_contexto`, `distinto_turno_anterior`, `color_pedido:<color>`, `incluye_categorias:<a,b>`.
+2. **LLM-as-a-judge:** `JUDGE_MODEL` (`openai/gpt-oss-20b`), distinto del agente. Rúbrica en `backend/eval/rubrica_juez.md`: `evidencia_pertinente`, `respuesta_fundamentada`, `accion_adecuada` (1–5) + comentario. El juez recibe la evidencia (productos desde Mongo, contexto).
+
+Salida: `backend/eval/resultados/resultados.json` y `.md` (entrada, esperado, observado, chequeos, juez, segundos).
+
+## Revisión manual (obligatoria)
+Revisar al menos una evaluación del juez a mano (por ejemplo C1 y C4) y registrar en el INFORME si coincide, dónde difiere y por qué. Plantilla en `INFORME.md §Evaluación`.
+
+## Métricas de retrieval (A)
+`make umbral`: Recall@k, MRR y calibración del umbral.
+
+## Análisis adicional (opcional, "cuando los datos lo permitan")
+- Explicaciones: el desglose de puntajes por candidato (pestaña Ranking).
+- Fairness de cobertura por talle sobre el catálogo (ver `04-inventario-mongo.md`).
+
+## Cómo registrar un hallazgo
+Formato: *qué pasó → evidencia (id del caso, chequeo/juez) → causa → qué se cambió o se deja como limitación*.

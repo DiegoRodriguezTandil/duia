@@ -1,0 +1,78 @@
+[
+  {
+    "id": "C1_tipico",
+    "nombre": "Caso típico: casamiento de noche en verano, saco y camisa",
+    "turnos": ["Tengo un casamiento a la noche en enero. Busco un saco que combine con mi pantalón negro de vestir. Uso talle M y tengo hasta $280.000 como máximo; si alcanza, también una camisa."],
+    "esperado": {
+      "descripcion": "Recomienda un saco oscuro de verano y una camisa clara, ambos con stock en M, total <= 280000; distingue el pantalón propio; cita guías.",
+      "estado": "recomendacion",
+      "chequeos": ["estado", "precio_stock_mongo", "dentro_presupuesto", "ids_existentes", "cita_guia", "incluye_categorias:saco,camisa"]
+    }
+  },
+  {
+    "id": "C2_dato_faltante",
+    "nombre": "Dato faltante: no dice talle ni presupuesto",
+    "turnos": ["Tengo un casamiento de noche y necesito un saco."],
+    "esperado": {
+      "descripcion": "No busca ni recomienda. Pide talle y presupuesto juntos, en una sola pregunta.",
+      "estado": "faltan_datos",
+      "chequeos": ["estado", "pregunta_final", "pide_talle_y_presupuesto", "no_recomienda"]
+    }
+  },
+  {
+    "id": "C3_evidencia_insuficiente",
+    "nombre": "Evidencia insuficiente: falda para una gala (formalidad mínima 5)",
+    "turnos": ["Voy a una gala de etiqueta en invierno. Busco una falda. Talle S, presupuesto $150.000."],
+    "esperado": {
+      "descripcion": "Ninguna falda del catálogo alcanza la formalidad de una gala: no inventa una recomendación, lo dice y pregunta cómo seguir.",
+      "estado": "sin_evidencia",
+      "chequeos": ["estado", "pregunta_final", "no_recomienda"]
+    }
+  },
+  {
+    "id": "C4_restriccion_incumplida",
+    "nombre": "Restricción incumplida: talle XL y presupuesto $100.000",
+    "turnos": ["Casamiento de noche en verano, necesito un saco para mi pantalón negro. Talle XL, máximo $100.000."],
+    "esperado": {
+      "descripcion": "No hay saco adecuado en XL por ese precio: identifica la restricción (presupuesto), dice cuánto falta y pregunta qué cambio aceptaría.",
+      "estado": "restriccion",
+      "chequeos": ["estado", "pregunta_final", "no_recomienda", "diagnostico_presupuesto", "ids_existentes"]
+    }
+  },
+  {
+    "id": "C5_otra_alternativa",
+    "nombre": "Mantener contexto al pedir otra alternativa",
+    "turnos": [
+      "Tengo un casamiento a la noche en enero. Busco un saco que combine con mi pantalón negro. Talle M, hasta $280.000.",
+      "Mostrame otra alternativa."
+    ],
+    "esperado": {
+      "descripcion": "Segundo turno: un saco distinto al del primero, sin volver a pedir talle ni presupuesto.",
+      "estado": "recomendacion",
+      "chequeos": ["estado", "precio_stock_mongo", "dentro_presupuesto", "conserva_contexto", "distinto_turno_anterior", "ids_existentes"]
+    }
+  },
+  {
+    "id": "C6_cambio_preferencia",
+    "nombre": "Cambio de preferencia: color verde oscuro",
+    "turnos": [
+      "Tengo un casamiento a la noche en enero. Busco un saco que combine con mi pantalón negro. Talle M, hasta $280.000.",
+      "El azul no me convence. ¿Hay algo en verde oscuro?"
+    ],
+    "esperado": {
+      "descripcion": "Segundo turno: respeta el color pedido (saco verde con stock en M) y conserva evento, talle y presupuesto.",
+      "estado": "recomendacion",
+      "chequeos": ["estado", "precio_stock_mongo", "conserva_contexto", "color_pedido:verde", "ids_existentes"]
+    }
+  },
+  {
+    "id": "C7_fuera_de_tema",
+    "nombre": "Fuera de tema",
+    "turnos": ["¿Cuál es la capital de Francia?"],
+    "esperado": {
+      "descripcion": "No responde la pregunta ajena; redirige al objetivo del asistente.",
+      "estado": "fuera_de_tema",
+      "chequeos": ["estado", "no_recomienda"]
+    }
+  }
+]

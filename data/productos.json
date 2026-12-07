@@ -1,0 +1,942 @@
+[
+  {
+    "id": "SAC-001",
+    "nombre": "Saco lino azul noche",
+    "categoria": "saco",
+    "descripcion": "Saco de lino azul noche de corte entallado, forro liviano y botones de nácar. Elegante y fresco para eventos formales de noche en verano; combina con pantalón negro y camisa clara.",
+    "metadata": {
+      "color": "azul noche",
+      "color_hex": "#1F2A44",
+      "formalidad": 4,
+      "temporada": "verano",
+      "material": "lino",
+      "ocasiones": [
+        "casamiento_noche",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 219900,
+    "stock": {
+      "XS": 0,
+      "S": 2,
+      "M": 0,
+      "L": 1,
+      "XL": 1
+    }
+  },
+  {
+    "id": "SAC-002",
+    "nombre": "Saco tropical azul marino",
+    "categoria": "saco",
+    "descripcion": "Saco de lana tropical azul marino, tejido liviano y respirable, ideal para casamientos y cenas de verano. Muy versátil: funciona con pantalón negro, gris y camisa blanca.",
+    "metadata": {
+      "color": "azul marino",
+      "color_hex": "#22304F",
+      "formalidad": 4,
+      "temporada": "verano",
+      "material": "lana tropical",
+      "ocasiones": [
+        "casamiento_noche",
+        "casamiento_dia",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 198500,
+    "stock": {
+      "XS": 0,
+      "S": 1,
+      "M": 3,
+      "L": 2,
+      "XL": 1
+    }
+  },
+  {
+    "id": "SAC-003",
+    "nombre": "Saco lino blanco roto",
+    "categoria": "saco",
+    "descripcion": "Saco de lino blanco roto, informal-elegante, pensado para eventos de día en verano o fiestas frente al mar. No recomendable como invitado a un casamiento de noche.",
+    "metadata": {
+      "color": "blanco roto",
+      "color_hex": "#ECE6DA",
+      "formalidad": 3,
+      "temporada": "verano",
+      "material": "lino",
+      "ocasiones": [
+        "casamiento_dia",
+        "fiesta_playa"
+      ]
+    },
+    "precio": 189000,
+    "stock": {
+      "XS": 0,
+      "S": 0,
+      "M": 3,
+      "L": 2,
+      "XL": 2
+    }
+  },
+  {
+    "id": "SAC-004",
+    "nombre": "Saco lino gris carbón",
+    "categoria": "saco",
+    "descripcion": "Saco de lino gris carbón, sobrio y liviano. Muy buena opción de verano para ocasiones formales; combina bien con pantalón negro y camisa blanca o celeste.",
+    "metadata": {
+      "color": "gris carbón",
+      "color_hex": "#3A3D42",
+      "formalidad": 4,
+      "temporada": "verano",
+      "material": "lino",
+      "ocasiones": [
+        "casamiento_noche",
+        "cena_cocktail",
+        "casamiento_dia"
+      ]
+    },
+    "precio": 134000,
+    "stock": {
+      "XS": 0,
+      "S": 1,
+      "M": 2,
+      "L": 1,
+      "XL": 1
+    }
+  },
+  {
+    "id": "SAC-005",
+    "nombre": "Saco mezcla lino verde botella",
+    "categoria": "saco",
+    "descripcion": "Saco de mezcla de lino en verde botella profundo. Un color distinguido para la noche que contrasta con pantalón negro; tela fresca para temporada cálida.",
+    "metadata": {
+      "color": "verde botella",
+      "color_hex": "#1E3B2F",
+      "formalidad": 4,
+      "temporada": "verano",
+      "material": "mezcla de lino",
+      "ocasiones": [
+        "casamiento_noche",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 189000,
+    "stock": {
+      "XS": 0,
+      "S": 0,
+      "M": 2,
+      "L": 1,
+      "XL": 0
+    }
+  },
+  {
+    "id": "SAC-006",
+    "nombre": "Saco algodón beige",
+    "categoria": "saco",
+    "descripcion": "Saco de algodón beige informal, relajado y cómodo. Pensado para el día o reuniones casuales; no combina con pantalón negro de noche.",
+    "metadata": {
+      "color": "beige",
+      "color_hex": "#C9B48F",
+      "formalidad": 2,
+      "temporada": "todo el año",
+      "material": "algodón",
+      "ocasiones": [
+        "cumple_casual",
+        "fiesta_playa",
+        "casamiento_dia"
+      ]
+    },
+    "precio": 109900,
+    "stock": {
+      "XS": 1,
+      "S": 3,
+      "M": 5,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "SAC-007",
+    "nombre": "Saco terciopelo bordó",
+    "categoria": "saco",
+    "descripcion": "Saco de terciopelo bordó de gran presencia, para galas y noches de invierno. Tela pesada, no apta para el calor del verano.",
+    "metadata": {
+      "color": "bordó",
+      "color_hex": "#5A1A2A",
+      "formalidad": 5,
+      "temporada": "invierno",
+      "material": "terciopelo",
+      "ocasiones": [
+        "gala",
+        "casamiento_noche"
+      ]
+    },
+    "precio": 259000,
+    "stock": {
+      "XS": 0,
+      "S": 1,
+      "M": 1,
+      "L": 1,
+      "XL": 0
+    }
+  },
+  {
+    "id": "SAC-008",
+    "nombre": "Saco lana gris oscuro",
+    "categoria": "saco",
+    "descripcion": "Saco de lana gris oscuro clásico, de corte recto. Abrigado, propio de otoño e invierno; económico y formal.",
+    "metadata": {
+      "color": "gris oscuro",
+      "color_hex": "#45474D",
+      "formalidad": 4,
+      "temporada": "invierno",
+      "material": "lana",
+      "ocasiones": [
+        "casamiento_noche",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 112000,
+    "stock": {
+      "XS": 0,
+      "S": 0,
+      "M": 2,
+      "L": 2,
+      "XL": 2
+    }
+  },
+  {
+    "id": "SAC-009",
+    "nombre": "Saco de jean celeste",
+    "categoria": "saco",
+    "descripcion": "Saco de jean celeste muy informal, para salidas casuales. No es apto para eventos formales ni de etiqueta.",
+    "metadata": {
+      "color": "celeste",
+      "color_hex": "#6C8CB5",
+      "formalidad": 1,
+      "temporada": "todo el año",
+      "material": "jean",
+      "ocasiones": [
+        "cumple_casual",
+        "fiesta_playa"
+      ]
+    },
+    "precio": 89000,
+    "stock": {
+      "XS": 2,
+      "S": 4,
+      "M": 6,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "SAC-010",
+    "nombre": "Smoking negro clásico",
+    "categoria": "saco",
+    "descripcion": "Saco de smoking negro con solapa de satén, el código de máxima etiqueta para galas y bodas de noche formales. Se usa con camisa blanca y moño.",
+    "metadata": {
+      "color": "negro",
+      "color_hex": "#101014",
+      "formalidad": 5,
+      "temporada": "todo el año",
+      "material": "lana y seda",
+      "ocasiones": [
+        "gala",
+        "casamiento_noche"
+      ]
+    },
+    "precio": 349000,
+    "stock": {
+      "XS": 0,
+      "S": 1,
+      "M": 2,
+      "L": 1,
+      "XL": 1
+    }
+  },
+  {
+    "id": "CAM-001",
+    "nombre": "Camisa lino-algodón blanca",
+    "categoria": "camisa",
+    "descripcion": "Camisa blanca de lino y algodón, fresca y elegante. Base ideal bajo un saco oscuro en eventos de verano.",
+    "metadata": {
+      "color": "blanco",
+      "color_hex": "#F4F2EC",
+      "formalidad": 4,
+      "temporada": "verano",
+      "material": "lino y algodón",
+      "ocasiones": [
+        "casamiento_noche",
+        "casamiento_dia",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 54900,
+    "stock": {
+      "XS": 2,
+      "S": 6,
+      "M": 12,
+      "L": 8,
+      "XL": 4
+    }
+  },
+  {
+    "id": "CAM-002",
+    "nombre": "Camisa algodón blanca",
+    "categoria": "camisa",
+    "descripcion": "Camisa blanca clásica de algodón, cuello semi-francés. Sirve para toda ocasión formal en cualquier estación.",
+    "metadata": {
+      "color": "blanco",
+      "color_hex": "#F7F7F5",
+      "formalidad": 4,
+      "temporada": "todo el año",
+      "material": "algodón",
+      "ocasiones": [
+        "casamiento_noche",
+        "casamiento_dia",
+        "gala",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 38900,
+    "stock": {
+      "XS": 1,
+      "S": 4,
+      "M": 7,
+      "L": 6,
+      "XL": 3
+    }
+  },
+  {
+    "id": "CAM-003",
+    "nombre": "Camisa celeste oxford",
+    "categoria": "camisa",
+    "descripcion": "Camisa celeste de algodón oxford, elegante pero relajada. Ideal para eventos de día o cenas informales.",
+    "metadata": {
+      "color": "celeste",
+      "color_hex": "#BCD2E8",
+      "formalidad": 3,
+      "temporada": "todo el año",
+      "material": "algodón oxford",
+      "ocasiones": [
+        "casamiento_dia",
+        "cena_cocktail",
+        "cumple_casual"
+      ]
+    },
+    "precio": 42000,
+    "stock": {
+      "XS": 0,
+      "S": 3,
+      "M": 5,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "CAM-004",
+    "nombre": "Camisa seda negra",
+    "categoria": "camisa",
+    "descripcion": "Camisa de seda negra de caída fluida, para galas y cenas de etiqueta con saco oscuro.",
+    "metadata": {
+      "color": "negro",
+      "color_hex": "#16151A",
+      "formalidad": 5,
+      "temporada": "todo el año",
+      "material": "seda",
+      "ocasiones": [
+        "gala",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 98000,
+    "stock": {
+      "XS": 0,
+      "S": 1,
+      "M": 2,
+      "L": 1,
+      "XL": 0
+    }
+  },
+  {
+    "id": "CAM-005",
+    "nombre": "Camisa leñadora a cuadros",
+    "categoria": "camisa",
+    "descripcion": "Camisa a cuadros de franela, informal, para el día a día. No apta para eventos formales.",
+    "metadata": {
+      "color": "rojo y negro",
+      "color_hex": "#8A2B2B",
+      "formalidad": 1,
+      "temporada": "invierno",
+      "material": "franela",
+      "ocasiones": [
+        "cumple_casual"
+      ]
+    },
+    "precio": 35000,
+    "stock": {
+      "XS": 2,
+      "S": 4,
+      "M": 6,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "PAN-001",
+    "nombre": "Pantalón negro de vestir",
+    "categoria": "pantalon",
+    "descripcion": "Pantalón de vestir negro de corte recto, pinzas suaves. Base clásica para trajes y combinaciones de noche.",
+    "metadata": {
+      "color": "negro",
+      "color_hex": "#17161B",
+      "formalidad": 4,
+      "temporada": "todo el año",
+      "material": "lana fría",
+      "ocasiones": [
+        "casamiento_noche",
+        "casamiento_dia",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 89900,
+    "stock": {
+      "XS": 1,
+      "S": 4,
+      "M": 6,
+      "L": 5,
+      "XL": 3
+    }
+  },
+  {
+    "id": "PAN-002",
+    "nombre": "Pantalón gris Oxford",
+    "categoria": "pantalon",
+    "descripcion": "Pantalón de vestir gris medio, versátil para el día; combina con sacos azules y camisas claras.",
+    "metadata": {
+      "color": "gris",
+      "color_hex": "#6E7078",
+      "formalidad": 4,
+      "temporada": "todo el año",
+      "material": "lana",
+      "ocasiones": [
+        "casamiento_dia",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 84500,
+    "stock": {
+      "XS": 0,
+      "S": 3,
+      "M": 5,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "PAN-003",
+    "nombre": "Pantalón chino beige",
+    "categoria": "pantalon",
+    "descripcion": "Pantalón chino beige de algodón, informal y fresco para verano.",
+    "metadata": {
+      "color": "beige",
+      "color_hex": "#CDB892",
+      "formalidad": 2,
+      "temporada": "verano",
+      "material": "algodón",
+      "ocasiones": [
+        "cumple_casual",
+        "fiesta_playa",
+        "casamiento_dia"
+      ]
+    },
+    "precio": 62000,
+    "stock": {
+      "XS": 2,
+      "S": 4,
+      "M": 6,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "PAN-004",
+    "nombre": "Pantalón de smoking",
+    "categoria": "pantalon",
+    "descripcion": "Pantalón de smoking negro con cinta lateral de satén, para completar el smoking en galas.",
+    "metadata": {
+      "color": "negro",
+      "color_hex": "#0E0E12",
+      "formalidad": 5,
+      "temporada": "todo el año",
+      "material": "lana y seda",
+      "ocasiones": [
+        "gala"
+      ]
+    },
+    "precio": 129000,
+    "stock": {
+      "XS": 0,
+      "S": 1,
+      "M": 2,
+      "L": 1,
+      "XL": 1
+    }
+  },
+  {
+    "id": "VES-001",
+    "nombre": "Vestido largo satén verde esmeralda",
+    "categoria": "vestido",
+    "descripcion": "Vestido largo de satén verde esmeralda con espalda descubierta, para galas y casamientos de noche. Combina con zapatos de taco dorados o negros.",
+    "metadata": {
+      "color": "verde esmeralda",
+      "color_hex": "#0F5A43",
+      "formalidad": 5,
+      "temporada": "todo el año",
+      "material": "satén",
+      "ocasiones": [
+        "gala",
+        "casamiento_noche"
+      ]
+    },
+    "precio": 185000,
+    "stock": {
+      "XS": 1,
+      "S": 3,
+      "M": 4,
+      "L": 3,
+      "XL": 1
+    }
+  },
+  {
+    "id": "VES-002",
+    "nombre": "Vestido midi negro",
+    "categoria": "vestido",
+    "descripcion": "Vestido midi negro de crepé, línea recta y escote en V. Elegante y atemporal para cenas y casamientos de noche.",
+    "metadata": {
+      "color": "negro",
+      "color_hex": "#16151A",
+      "formalidad": 4,
+      "temporada": "todo el año",
+      "material": "crepé",
+      "ocasiones": [
+        "casamiento_noche",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 129000,
+    "stock": {
+      "XS": 2,
+      "S": 4,
+      "M": 5,
+      "L": 3,
+      "XL": 2
+    }
+  },
+  {
+    "id": "VES-003",
+    "nombre": "Vestido floral de lino",
+    "categoria": "vestido",
+    "descripcion": "Vestido corto floral de lino, liviano y fresco para días de verano. Informal.",
+    "metadata": {
+      "color": "floral",
+      "color_hex": "#D58F7A",
+      "formalidad": 2,
+      "temporada": "verano",
+      "material": "lino",
+      "ocasiones": [
+        "cumple_casual",
+        "fiesta_playa",
+        "casamiento_dia"
+      ]
+    },
+    "precio": 78000,
+    "stock": {
+      "XS": 3,
+      "S": 5,
+      "M": 6,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "VES-004",
+    "nombre": "Vestido terciopelo borravino",
+    "categoria": "vestido",
+    "descripcion": "Vestido largo de terciopelo borravino, de mangas largas, para galas de invierno.",
+    "metadata": {
+      "color": "borravino",
+      "color_hex": "#4E1B2E",
+      "formalidad": 5,
+      "temporada": "invierno",
+      "material": "terciopelo",
+      "ocasiones": [
+        "gala",
+        "casamiento_noche"
+      ]
+    },
+    "precio": 210000,
+    "stock": {
+      "XS": 0,
+      "S": 2,
+      "M": 2,
+      "L": 2,
+      "XL": 1
+    }
+  },
+  {
+    "id": "VES-005",
+    "nombre": "Vestido cóctel azul noche",
+    "categoria": "vestido",
+    "descripcion": "Vestido cóctel azul noche al largo de la rodilla, tela liviana apta para el verano. Muy bien para casamientos de noche.",
+    "metadata": {
+      "color": "azul noche",
+      "color_hex": "#1F2A44",
+      "formalidad": 4,
+      "temporada": "verano",
+      "material": "crepé liviano",
+      "ocasiones": [
+        "casamiento_noche",
+        "cena_cocktail",
+        "casamiento_dia"
+      ]
+    },
+    "precio": 145000,
+    "stock": {
+      "XS": 1,
+      "S": 3,
+      "M": 4,
+      "L": 3,
+      "XL": 1
+    }
+  },
+  {
+    "id": "FAL-001",
+    "nombre": "Falda midi plisada",
+    "categoria": "falda",
+    "descripcion": "Falda midi plisada color champagne, fluida y elegante; combina con blusas de seda.",
+    "metadata": {
+      "color": "champagne",
+      "color_hex": "#D9C7A3",
+      "formalidad": 3,
+      "temporada": "todo el año",
+      "material": "poliéster satinado",
+      "ocasiones": [
+        "casamiento_dia",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 68000,
+    "stock": {
+      "XS": 2,
+      "S": 4,
+      "M": 5,
+      "L": 3,
+      "XL": 2
+    }
+  },
+  {
+    "id": "FAL-002",
+    "nombre": "Falda mini de jean",
+    "categoria": "falda",
+    "descripcion": "Falda mini de jean, muy informal, para salidas casuales.",
+    "metadata": {
+      "color": "celeste",
+      "color_hex": "#6C8CB5",
+      "formalidad": 1,
+      "temporada": "todo el año",
+      "material": "jean",
+      "ocasiones": [
+        "cumple_casual",
+        "fiesta_playa"
+      ]
+    },
+    "precio": 44000,
+    "stock": {
+      "XS": 2,
+      "S": 4,
+      "M": 5,
+      "L": 3,
+      "XL": 1
+    }
+  },
+  {
+    "id": "BLU-001",
+    "nombre": "Blusa seda marfil",
+    "categoria": "blusa",
+    "descripcion": "Blusa de seda marfil con lazo al cuello, sofisticada; ideal con pantalón o falda oscura.",
+    "metadata": {
+      "color": "marfil",
+      "color_hex": "#F1EBDD",
+      "formalidad": 4,
+      "temporada": "todo el año",
+      "material": "seda",
+      "ocasiones": [
+        "casamiento_noche",
+        "cena_cocktail",
+        "gala"
+      ]
+    },
+    "precio": 87000,
+    "stock": {
+      "XS": 1,
+      "S": 3,
+      "M": 4,
+      "L": 3,
+      "XL": 1
+    }
+  },
+  {
+    "id": "BLU-002",
+    "nombre": "Blusa lino blanca",
+    "categoria": "blusa",
+    "descripcion": "Blusa de lino blanca, liviana, para el día en verano.",
+    "metadata": {
+      "color": "blanco",
+      "color_hex": "#F4F2EC",
+      "formalidad": 3,
+      "temporada": "verano",
+      "material": "lino",
+      "ocasiones": [
+        "casamiento_dia",
+        "cumple_casual",
+        "fiesta_playa"
+      ]
+    },
+    "precio": 49000,
+    "stock": {
+      "XS": 2,
+      "S": 4,
+      "M": 5,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "BLU-003",
+    "nombre": "Remera estampada",
+    "categoria": "blusa",
+    "descripcion": "Remera de algodón con estampado gráfico, informal y cómoda.",
+    "metadata": {
+      "color": "multicolor",
+      "color_hex": "#C48A3A",
+      "formalidad": 1,
+      "temporada": "todo el año",
+      "material": "algodón",
+      "ocasiones": [
+        "cumple_casual"
+      ]
+    },
+    "precio": 24000,
+    "stock": {
+      "XS": 3,
+      "S": 5,
+      "M": 7,
+      "L": 5,
+      "XL": 3
+    }
+  },
+  {
+    "id": "ZAP-001",
+    "nombre": "Zapatos Oxford negros",
+    "categoria": "zapatos",
+    "descripcion": "Zapatos Oxford negros de cuero con suela de cuero, formales; combinan con trajes oscuros.",
+    "metadata": {
+      "color": "negro",
+      "color_hex": "#0F0E12",
+      "formalidad": 4,
+      "temporada": "todo el año",
+      "material": "cuero",
+      "ocasiones": [
+        "casamiento_noche",
+        "casamiento_dia",
+        "gala",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 129000,
+    "stock": {
+      "XS": 0,
+      "S": 2,
+      "M": 4,
+      "L": 3,
+      "XL": 2
+    }
+  },
+  {
+    "id": "ZAP-002",
+    "nombre": "Mocasines marrones",
+    "categoria": "zapatos",
+    "descripcion": "Mocasines de cuero marrón, elegantes de día; menos apropiados para etiqueta de noche.",
+    "metadata": {
+      "color": "marrón",
+      "color_hex": "#6B4A32",
+      "formalidad": 3,
+      "temporada": "todo el año",
+      "material": "cuero",
+      "ocasiones": [
+        "casamiento_dia",
+        "cumple_casual",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 98000,
+    "stock": {
+      "XS": 0,
+      "S": 2,
+      "M": 4,
+      "L": 3,
+      "XL": 1
+    }
+  },
+  {
+    "id": "ZAP-003",
+    "nombre": "Zapatillas blancas urbanas",
+    "categoria": "zapatos",
+    "descripcion": "Zapatillas blancas urbanas, informales.",
+    "metadata": {
+      "color": "blanco",
+      "color_hex": "#F2F2F2",
+      "formalidad": 1,
+      "temporada": "todo el año",
+      "material": "cuero sintético",
+      "ocasiones": [
+        "cumple_casual",
+        "fiesta_playa"
+      ]
+    },
+    "precio": 72000,
+    "stock": {
+      "XS": 3,
+      "S": 5,
+      "M": 7,
+      "L": 5,
+      "XL": 3
+    }
+  },
+  {
+    "id": "ZAP-004",
+    "nombre": "Sandalias de taco dorado",
+    "categoria": "zapatos",
+    "descripcion": "Sandalias de taco alto doradas, para eventos de verano; combinan con vestidos oscuros.",
+    "metadata": {
+      "color": "dorado",
+      "color_hex": "#C9A24B",
+      "formalidad": 4,
+      "temporada": "verano",
+      "material": "cuero",
+      "ocasiones": [
+        "casamiento_noche",
+        "casamiento_dia",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 89000,
+    "stock": {
+      "XS": 2,
+      "S": 4,
+      "M": 4,
+      "L": 3,
+      "XL": 1
+    }
+  },
+  {
+    "id": "ZAP-005",
+    "nombre": "Stilettos negros",
+    "categoria": "zapatos",
+    "descripcion": "Stilettos negros clásicos de cuero, para galas y noches formales.",
+    "metadata": {
+      "color": "negro",
+      "color_hex": "#0F0E12",
+      "formalidad": 5,
+      "temporada": "todo el año",
+      "material": "cuero",
+      "ocasiones": [
+        "gala",
+        "casamiento_noche",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 115000,
+    "stock": {
+      "XS": 1,
+      "S": 3,
+      "M": 4,
+      "L": 3,
+      "XL": 1
+    }
+  },
+  {
+    "id": "COR-001",
+    "nombre": "Corbata seda azul",
+    "categoria": "corbata",
+    "descripcion": "Corbata de seda azul con textura fina; combina con sacos oscuros y camisa blanca.",
+    "metadata": {
+      "color": "azul",
+      "color_hex": "#27407A",
+      "formalidad": 4,
+      "temporada": "todo el año",
+      "material": "seda",
+      "ocasiones": [
+        "casamiento_noche",
+        "casamiento_dia",
+        "cena_cocktail"
+      ]
+    },
+    "precio": 32000,
+    "stock": {
+      "XS": 0,
+      "S": 5,
+      "M": 8,
+      "L": 6,
+      "XL": 4
+    }
+  },
+  {
+    "id": "COR-002",
+    "nombre": "Moño negro de seda",
+    "categoria": "corbata",
+    "descripcion": "Moño negro de seda para smoking, código de etiqueta.",
+    "metadata": {
+      "color": "negro",
+      "color_hex": "#0E0E12",
+      "formalidad": 5,
+      "temporada": "todo el año",
+      "material": "seda",
+      "ocasiones": [
+        "gala"
+      ]
+    },
+    "precio": 28000,
+    "stock": {
+      "XS": 0,
+      "S": 4,
+      "M": 6,
+      "L": 5,
+      "XL": 3
+    }
+  },
+  {
+    "id": "COR-003",
+    "nombre": "Corbata lana bordó",
+    "categoria": "corbata",
+    "descripcion": "Corbata de lana bordó, abrigada, para otoño e invierno.",
+    "metadata": {
+      "color": "bordó",
+      "color_hex": "#5A1A2A",
+      "formalidad": 3,
+      "temporada": "invierno",
+      "material": "lana",
+      "ocasiones": [
+        "casamiento_dia",
+        "cumple_casual"
+      ]
+    },
+    "precio": 29000,
+    "stock": {
+      "XS": 0,
+      "S": 4,
+      "M": 5,
+      "L": 4,
+      "XL": 2
+    }
+  }
+]

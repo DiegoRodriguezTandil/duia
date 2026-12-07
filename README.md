@@ -1,0 +1,103 @@
+# Hilván · Asistente conversacional de vestuario
+
+TP grupal · Módulo 6 · *Aplicaciones con agentes, LLMs y RAG* · Tema 2 · Diplomatura en IA (2026).
+
+Una persona cuenta a qué fiesta va, qué prendas ya tiene, su talle y su presupuesto. El asistente combina **RAG** (fichas de producto y guías de estilo en Chroma), **verificación de talle, stock y precio** (MongoDB) y un **workflow agéntico** (LangGraph + Groq) para proponer un conjunto verificable, o decir qué restricción lo impide y preguntar qué cambio aceptaría.
+
+> Principio rector: **los LLM deciden lo subjetivo; el código verifica lo objetivo.** Precio, talle y stock salen solo de MongoDB.
+
+## Inicio rápido (desde una copia limpia)
+
+Requisitos: Docker con Compose v2, `make`, y una API key de Groq (gratis en <https://console.groq.com>).
+
+```bash
+cp .env.example .env        # completar GROQ_API_KEY
+make start                  # construye y levanta TODO (la primera vez tarda varios minutos)
+```
+
+| Qué | Dónde |
+|---|---|
+| Web (React) | <http://localhost:3000> |
+| API + docs interactivas | <http://localhost:8000/docs> |
+| Salud del sistema | <http://localhost:8000/api/health> |
+
+`make start` levanta MongoDB, Chroma, carga los datos (servicio `seed`), el backend y el frontend. `make help` lista todos los comandos.
+
+## Probar el flujo (acceso para la cátedra)
+
+En la web, la pantalla de chat trae 4 botones con estas entradas. También se pueden pegar a mano o usar `POST /api/chat` desde `/docs`.
+
+| Caso | Entrada | Resultado esperado |
+|---|---|---|
+| ✅ **Exitoso** | *Tengo un casamiento a la noche en enero. Busco un saco que combine con mi pantalón negro de vestir. Uso talle M y tengo hasta $280.000 como máximo; si alcanza, también una camisa.* | Un saco oscuro de verano + camisa clara con id, talle, stock y precio; el pantalón figura como **Tuyo**; total ≤ $280.000; citas a guías. Luego probar **"Mostrame otra alternativa"** (mantiene el contexto) y **"El azul no me convence, ¿hay algo en verde oscuro?"**. |
+| ⚠️ **Restricción incumplida** | *Casamiento de noche en verano, necesito un saco para mi pantalón negro. Talle XL, máximo $100.000.* | No recomienda: identifica el presupuesto como restricción, dice cuánto falta y pregunta qué cambio aceptaría. |
+| ⚠️ **Dato faltante** | *Tengo un casamiento de noche y necesito un saco.* | Pide talle y presupuesto en una sola pregunta. |
+| ⚠️ **Evidencia insuficiente** | *Voy a una gala de etiqueta en invierno. Busco una falda. Talle S, presupuesto $150.000.* | Dice que ninguna falda del catálogo sirve para una gala y no inventa. |
+
+Pestañas **Conjunto** (prendas propias vs catálogo, total, explicación, citas) y **Ranking** (orden semántico vs híbrido por candidato).
+
+## Repetir la validación
+
+```bash
+make eval        # 7 casos: chequeos automáticos contra MongoDB + LLM juez (gpt-oss-20b)
+```
+Genera `backend/eval/resultados/resultados.md` y `.json` (entrada, esperado, observado, chequeos, juez). Detalle en [`docs/specs/08-evaluacion.md`](docs/specs/08-evaluacion.md).
+
+Otros: `make conexion` (Groq, Mongo, Chroma, embeddings) · `make umbral` (Recall@k, MRR, calibración) · `make seed` (recargar datos) · `make reset` (borrar volúmenes).
+
+## Stack y qué hace cada pieza
+
+| Pieza | Función |
+|---|---|
+| **LangGraph** | Grafo con bifurcaciones, estado entre turnos y checkpointer en MongoDB |
+| **LangChain + ChatGroq** | LLM, `@tool`, `with_structured_output` |
+| **Groq** `openai/gpt-oss-120b` | Agentes y pasos LLM · juez: `openai/gpt-oss-20b` (distinto, para no autoevaluarse) |
+| **Chroma** (coseno) | RAG sobre fichas y guías · embeddings `paraphrase-multilingual-MiniLM-L12-v2` |
+| **MongoDB** | `productos` (precio y stock por talle) y `conversaciones` (estado) |
+| **FastAPI** | API de prueba y documentación interactiva |
+| **Vite + React + TS** | Interfaz |
+| DeepAgents | **No se usa**: el flujo es corto y conocido |
+
+Arquitectura, diagramas y decisiones: [`docs/specs/01-arquitectura.md`](docs/specs/01-arquitectura.md).
+
+## Datos y persistencia
+
+- `data/productos.json`: 37 productos sintéticos (8 categorías, stock por talle XS–XL). Alimenta Chroma (descripción y metadata) y MongoDB (precio y stock), con el mismo id.
+- `data/guias/*.md`: 7 guías de estilo; cada una declara la formalidad mínima del evento.
+- Procedencia: datos **sintéticos** escritos para este trabajo; la tienda es ficticia.
+- Operaciones NoSQL: verificar stock/precio (`$in`), buscar alternativas (`stock.<talle> > 0`, `precio <= tope`) y guardar/recuperar el estado de la conversación (checkpointer).
+
+## Desarrollo sin contenedores para la app
+
+```bash
+make dev-bases     # MongoDB y Chroma en Docker
+make dev-seed      # cargar datos
+make dev-backend   # FastAPI con recarga (requiere uv)  → :8000
+make dev-frontend  # Vite → :5173
+```
+
+Python 3.12 (uv) · Node 22. Versiones de dependencias en `backend/pyproject.toml` y `frontend/package.json`.
+
+## Estructura
+
+```
+data/              productos.json · guias/
+backend/app/       contrato · rag · relevancia · estilista · inventario · negociador · pasos_llm · grafo · api
+backend/scripts/   cargar_mongo · indexar_chroma · seed · probar_conexion · calibrar_umbral
+backend/eval/      casos.json · rubrica_juez.md · correr_eval.py
+frontend/          Vite + React
+docs/specs/        especificaciones
+.claude/skills/    skills del proyecto · CLAUDE.md
+docker-compose.yml · Makefile · .env.example · INFORME.md
+```
+
+## Trabajo en equipo
+
+Ramas `rag` (A), `inventario` (B), `grafo` (C) con pull requests revisados por otro integrante. Cada uno con su propia key de Groq en su `.env` (no se sube). Ver [`CLAUDE.md`](CLAUDE.md) para las reglas del proyecto y las desviaciones respecto del acuerdo del grupo (React + FastAPI en lugar de Streamlit).
+
+## Limitaciones conocidas
+
+- `UMBRAL_SCORE` (0.25) es un valor inicial: calibrar con `make umbral`.
+- Sin perfil de usuario ni filtrado colaborativo (no hay datos de usuarios).
+- Sin carga de fotos de prendas propias (el modelo no es multimodal).
+- El Verificador de respuesta valida ids, no montos escritos en texto libre por el Negociador.

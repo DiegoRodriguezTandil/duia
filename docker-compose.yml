@@ -1,0 +1,65 @@
+# Stack completo: MongoDB + Chroma + seed (carga de datos) + backend FastAPI + frontend React.
+# Arranque: `make start`  (o `docker compose up -d --build`)
+name: hilvan
+
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo_data:/data/db]
+    ports: ["27017:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  chroma:
+    build: { context: ., dockerfile: chroma.Dockerfile }
+    volumes: [chroma_data:/data]
+    ports: ["8001:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/v2/heartbeat')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Carga única e idempotente: productos.json → MongoDB (precio/stock) y Chroma (descripciones), guías → Chroma
+  seed:
+    build: ./backend
+    command: ["python", "-m", "scripts.seed"]
+    env_file: .env
+    environment: &servicios
+      MONGODB_URI: mongodb://mongo:27017
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      DATA_DIR: /data
+    volumes: ["./data:/data:ro"]
+    depends_on:
+      mongo: { condition: service_healthy }
+      chroma: { condition: service_healthy }
+    restart: "no"
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment: *servicios
+    volumes:
+      - ./data:/data:ro
+      - ./backend/eval/resultados:/app/eval/resultados   # los resultados de `make eval` quedan en el repo
+    ports: ["8000:8000"]
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    ports: ["3000:80"]
+    depends_on: [backend]
+
+volumes:
+  mongo_data:
+  chroma_data:
