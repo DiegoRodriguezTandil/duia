@@ -12,7 +12,16 @@ interface Props {
 
 export default function ChatPanel({ turnos, cargando, error, sugerencias, ejemplos, onEnviar }: Props) {
   const [texto, setTexto] = useState('')
+  const [espera, setEspera] = useState(0)
   const fin = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!cargando) return
+    setEspera(0)
+    const t0 = Date.now()
+    const id = setInterval(() => setEspera(Math.floor((Date.now() - t0) / 1000)), 1000)
+    return () => clearInterval(id)
+  }, [cargando])
 
   useEffect(() => {
     fin.current?.scrollIntoView({ block: 'end' })
@@ -48,11 +57,12 @@ export default function ChatPanel({ turnos, cargando, error, sugerencias, ejempl
             {t.texto.split('\n\n').map((p, j) => (
               <p key={j}>{p}</p>
             ))}
+            {t.segundos !== undefined && <span className="tiempo">respondió en {segundosTexto(t.segundos)}</span>}
           </div>
         ))}
         {cargando && (
           <div className="sys" role="status">
-            Buscando guías, verificando talle, stock y precio…
+            Buscando guías, verificando talle, stock y precio… {espera > 0 && `${espera} s`}
           </div>
         )}
         {error && (
@@ -93,4 +103,8 @@ export default function ChatPanel({ turnos, cargando, error, sugerencias, ejempl
       </form>
     </section>
   )
+}
+
+function segundosTexto(s: number) {
+  return `${s.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`
 }
