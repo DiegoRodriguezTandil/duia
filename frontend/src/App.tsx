@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { borrarSesion, enviar, recuperarSesion, salud } from './api'
+import CatalogoView from './components/CatalogoView'
 import ChatPanel from './components/ChatPanel'
 import ContextPanel from './components/ContextPanel'
 import OutfitView from './components/OutfitView'
 import RankingView from './components/RankingView'
 import type { ChatResponse, Health, Turno } from './types'
 
-type Pestana = 'chat' | 'conjunto' | 'ranking'
-const PESTANAS: [Pestana, string][] = [['chat', 'Chat'], ['conjunto', 'Conjunto'], ['ranking', 'Ranking']]
+type Pestana = 'chat' | 'conjunto' | 'ranking' | 'catalogo'
+const PESTANAS: [Pestana, string][] = [['chat', 'Chat'], ['conjunto', 'Conjunto'], ['ranking', 'Ranking'], ['catalogo', 'Catálogo']]
 const CLAVE = 'hilvan.session'
 
 // Entradas preparadas para la cátedra: un caso exitoso y casos problemáticos
@@ -108,6 +109,7 @@ export default function App() {
         )}
         {pestana === 'conjunto' && <OutfitView r={ultima} />}
         {pestana === 'ranking' && <RankingView ranking={ultima?.ranking} />}
+        {pestana === 'catalogo' && <CatalogoView />}
       </main>
     </div>
   )

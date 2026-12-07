@@ -80,3 +80,51 @@ export interface Health {
   mongodb: { ok: boolean; productos?: number }
   chroma: { ok: boolean; productos?: number; guias?: number }
 }
+
+// --- Catálogo y probador (GET /api/catalogo, POST /api/conjuntos/verificar, PUT /api/productos/{id}/stock)
+export type Talle = 'XS' | 'S' | 'M' | 'L' | 'XL'
+export const TALLES: Talle[] = ['XS', 'S', 'M', 'L', 'XL']
+
+export interface CatalogoItem {
+  id: string
+  nombre: string
+  categoria: string
+  precio: number
+  stock: Record<Talle, number>
+  stock_total: number
+  color: string | null
+  color_hex: string | null
+  formalidad: number | null
+  temporada: string | null
+  material: string | null
+}
+
+export interface ItemVerificado {
+  id: string
+  estado: 'ok' | 'agotado' | 'inexistente'
+  nombre?: string
+  categoria?: string
+  precio?: number
+  stock_talle?: number
+  talles_con_stock?: Talle[]
+}
+
+export interface Verificacion {
+  talle: Talle
+  items: ItemVerificado[]
+  total: number
+  presupuesto: number | null
+  falta: number
+  dentro_presupuesto: boolean
+  viable: boolean
+  problemas: string[]
+  advertencias: string[]
+}
+
+export interface FiltrosCatalogo {
+  categoria: string
+  talle: string
+  q: string
+  con_stock: boolean
+  precio_max: string
+}

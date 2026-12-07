@@ -1,5 +1,7 @@
 """API FastAPI (C): interfaz de la cátedra. Documentación interactiva en /docs."""
 import logging
+import unicodedata
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
@@ -72,20 +74,71 @@ def borrar_sesion(session_id: str):
     return {"borrados": n}
 
 
+def _sin_tildes(t: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+
+
+def _metadata_chroma() -> dict:
+    """Metadata semántica de cada ficha (color, formalidad, temporada). Solo para mostrar: no decide nada."""
+    try:
+        r = rag.coleccion(rag.COL_PRODUCTOS).get(include=["metadatas"])
+        return dict(zip(r["ids"], r["metadatas"], strict=True))
+    except Exception:
+        return {}
+
+
 @app.get("/api/catalogo", tags=["catálogo"])
-def catalogo(categoria: str | None = None, talle: str | None = None):
-    """Consulta directa a MongoDB (útil para la defensa y para verificar a mano lo que recomienda el asistente)."""
+def catalogo(categoria: str | None = None, talle: str | None = None, con_stock: bool = False,
+             precio_max: int | None = None, q: str | None = None):
+    """Catálogo con stock por talle (MongoDB) + color, formalidad y temporada (Chroma).
+
+    `talle`: solo productos con stock en ese talle · `con_stock`: con stock en algún talle · `q`: texto en id o nombre.
+    """
     if categoria and categoria not in CATEGORIAS:
         raise HTTPException(422, f"categoria debe ser una de {CATEGORIAS}")
     if talle and talle not in TALLES:
         raise HTTPException(422, f"talle debe ser uno de {TALLES}")
-    filtro: dict = {}
-    if categoria:
-        filtro["categoria"] = categoria
-    if talle:
-        filtro[f"stock.{talle}"] = {"$gt": 0}
-    return [{"id": d["_id"], "nombre": d["nombre"], "categoria": d["categoria"], "precio": d["precio"], "stock": d["stock"]}
-            for d in inventario.productos().find(filtro).sort([("categoria", 1), ("precio", 1)])]
+    items = inventario.listar_catalogo(categoria, talle, con_stock, precio_max)
+    if q:
+        n = _sin_tildes(q.strip())
+        items = [i for i in items if n in _sin_tildes(i["id"] + " " + i["nombre"])]
+    meta = _metadata_chroma()
+    for i in items:
+        m = meta.get(i["id"], {})
+        i["color"], i["color_hex"] = m.get("color"), m.get("color_hex")
+        i["formalidad"], i["temporada"], i["material"] = m.get("formalidad"), m.get("temporada"), m.get("material")
+    return items
+
+
+class StockIn(BaseModel):
+    talle: Literal["XS", "S", "M", "L", "XL"]
+    cantidad: int = Field(ge=0, le=999)
+
+
+@app.put("/api/productos/{id_producto}/stock", tags=["catálogo"])
+def editar_stock(id_producto: str, body: StockIn):
+    """Fija el stock de un talle para armar escenarios de prueba (p. ej. dejar un saco agotado). `make seed` lo restablece."""
+    if not config.PERMITIR_EDITAR_STOCK:
+        raise HTTPException(403, "La edición de stock está deshabilitada (PERMITIR_EDITAR_STOCK=0)")
+    p = inventario.ajustar_stock(id_producto, body.talle, body.cantidad)
+    if not p:
+        raise HTTPException(404, "Producto inexistente")
+    return p
+
+
+class ConjuntoIn(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=10, examples=[["SAC-002", "CAM-001"]])
+    talle: Literal["XS", "S", "M", "L", "XL"]
+    presupuesto: int | None = Field(default=None, ge=0)
+
+
+@app.post("/api/conjuntos/verificar", tags=["catálogo"])
+def verificar_conjunto(body: ConjuntoIn):
+    """Probador: verifica talle, stock y total de un conjunto armado a mano, con la misma fuente que el asistente.
+
+    Sirve para contrastar a mano lo que recomienda el chat.
+    """
+    return inventario.verificar_conjunto(body.ids, body.talle, body.presupuesto)
 
 
 @app.get("/api/productos/{id_producto}", tags=["catálogo"])

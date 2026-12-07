@@ -4,6 +4,7 @@ Precio, talle y stock salen SOLO de acá, nunca del LLM.
 Colección `productos`: {_id, nombre, categoria, precio, stock: {XS, S, M, L, XL}}
 """
 from functools import lru_cache
+from collections import Counter
 from itertools import product
 
 from pymongo import MongoClient
@@ -62,6 +63,63 @@ def buscar_en_stock(categoria: str, talle: str, precio_max: int | None = None, i
         {"id": d["_id"], "nombre": d["nombre"], "precio": int(d["precio"]), "stock_talle": int(d["stock"][talle])}
         for d in productos().find(filtro).sort("precio", 1)
     ]
+
+
+# ----------------------------------------------------------------------------- catálogo y pruebas
+def listar_catalogo(categoria: str | None = None, talle: str | None = None, con_stock: bool = False,
+                    precio_max: int | None = None) -> list[dict]:
+    """Lista el catálogo. `talle`: solo con stock en ese talle. `con_stock`: con stock en algún talle."""
+    filtro: dict = {}
+    if categoria:
+        filtro["categoria"] = categoria
+    if precio_max is not None:
+        filtro["precio"] = {"$lte": int(precio_max)}
+    if talle:
+        filtro[f"stock.{talle}"] = {"$gt": 0}
+    elif con_stock:
+        filtro["$or"] = [{f"stock.{t}": {"$gt": 0}} for t in TALLES]
+    out = []
+    for d in productos().find(filtro).sort([("categoria", 1), ("precio", 1)]):
+        stock = {t: int(d.get("stock", {}).get(t, 0)) for t in TALLES}
+        out.append({"id": d["_id"], "nombre": d["nombre"], "categoria": d["categoria"], "precio": int(d["precio"]),
+                    "stock": stock, "stock_total": sum(stock.values())})
+    return out
+
+
+def ajustar_stock(id_: str, talle: str, cantidad: int) -> dict | None:
+    """Fija el stock de un talle (para armar escenarios de prueba). None si el producto no existe."""
+    if talle not in TALLES or cantidad < 0:
+        raise ValueError("talle o cantidad inválidos")
+    r = productos().update_one({"_id": id_}, {"$set": {f"stock.{talle}": int(cantidad)}})
+    return consultar_producto(id_) if r.matched_count else None
+
+
+def verificar_conjunto(ids: list[str], talle: str, presupuesto: int | None = None) -> dict:
+    """Verifica a mano un conjunto armado por la persona, con la misma fuente que usa el asistente (Mongo)."""
+    unicos = list(dict.fromkeys(ids))
+    ver = verificar_inventario(unicos, talle)
+    items, problemas, advertencias = [], [], []
+    for i in unicos:
+        v = ver.get(i)
+        if not v:
+            items.append({"id": i, "estado": "inexistente"})
+            problemas.append(f"{i}: no existe en el catálogo")
+            continue
+        estado = "ok" if v["stock_talle"] > 0 else "agotado"
+        if estado == "agotado":
+            otros = "/".join(v["talles_con_stock"])
+            problemas.append(f"{i} ({v['nombre']}): agotado en talle {talle}" + (f"; hay en {otros}" if otros else "; sin stock en ningún talle"))
+        items.append({"id": i, "estado": estado, "nombre": v["nombre"], "categoria": v["categoria"], "precio": v["precio"],
+                      "stock_talle": v["stock_talle"], "talles_con_stock": v["talles_con_stock"]})
+    total = sum(i["precio"] for i in items if "precio" in i)
+    falta = max(0, total - presupuesto) if presupuesto is not None else 0
+    if falta:
+        problemas.append(f"el total ${total:,} supera el presupuesto ${presupuesto:,} por ${falta:,}".replace(",", "."))
+    for cat, n in Counter(i["categoria"] for i in items if "categoria" in i).items():
+        if n > 1:
+            advertencias.append(f"hay {n} prendas de la categoría {cat}")
+    return {"talle": talle, "items": items, "total": total, "presupuesto": presupuesto, "falta": falta,
+            "dentro_presupuesto": falta == 0, "viable": not problemas, "problemas": problemas, "advertencias": advertencias}
 
 
 # ----------------------------------------------------------------------------- puntaje

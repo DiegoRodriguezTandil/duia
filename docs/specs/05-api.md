@@ -7,7 +7,9 @@ Base: `http://localhost:8000` · docs interactivas: `/docs` · el frontend usa `
 | POST | `/api/chat` | Un turno. Body `{mensaje, session_id?}`. Sin `session_id` crea una conversación |
 | GET | `/api/sesiones/{id}` | Recupera mensajes, preferencias y último `ui` desde Mongo |
 | DELETE | `/api/sesiones/{id}` | Borra la conversación |
-| GET | `/api/catalogo?categoria=&talle=` | Consulta directa a Mongo (para verificar a mano) |
+| GET | `/api/catalogo` | Catálogo con stock por talle (Mongo) + color/formalidad/temporada (Chroma). Filtros: `categoria`, `talle` (solo con stock en ese talle), `con_stock`, `precio_max`, `q` (id o nombre, sin tildes) |
+| POST | `/api/conjuntos/verificar` | **Probador**: body `{ids, talle, presupuesto?}` → estado de cada prenda (`ok`/`agotado`/`inexistente`), total, `falta`, `viable`, `problemas`, `advertencias`. Misma fuente que el asistente (Mongo), sin LLM |
+| PUT | `/api/productos/{id}/stock` | Fija el stock de un talle `{talle, cantidad}` para armar escenarios de prueba. `403` si `PERMITIR_EDITAR_STOCK=0`; `make seed` lo restablece |
 | GET | `/api/productos/{id}` | Ficha con stock por talle |
 | GET | `/api/health` | Groq key, Mongo (n.º productos), Chroma (n.º chunks) |
 

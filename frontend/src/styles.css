@@ -117,3 +117,28 @@ th{font-weight:500;color:var(--muted);font-size:12px}
 @media (max-width:900px){.c2,.c2e{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 @media (max-width:520px){.look{grid-template-columns:minmax(0,1fr)}.m{max-width:92%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* catálogo y probador */
+.filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.filtros label,.filtros-col label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+.filtros .grow{flex:1;min-width:180px}
+.filtros .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);padding-bottom:9px}
+.filtros-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,input[type=number],input[type=search]{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;width:100%}
+.filtros select,.filtros input[type=number]{width:auto;min-width:110px}
+table.cat th.sel,table.cat td.sel{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+table.cat tr.fila-sel td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.prod{display:flex;gap:10px;align-items:center;min-width:220px}
+.prod .thumb{width:36px}
+.stk{padding:4px 6px}
+.stk-b{border:1px solid transparent;background:transparent;color:var(--ink);min-width:32px;padding:3px 6px;border-radius:6px;font:inherit;font-variant-numeric:tabular-nums}
+.stk-b:hover{border-color:var(--accent)}
+.stk-b.cero{color:var(--warn);font-weight:600}
+.stk-in{width:64px!important;min-width:0!important;padding:3px 6px!important;text-align:right}
+.sel-list li{align-items:center}
+.x{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:0 4px}
+.x:hover{color:var(--warn)}
+.veredicto{font-weight:600;padding:8px 12px;border-radius:8px}
+.veredicto.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.veredicto.no{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.bul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}

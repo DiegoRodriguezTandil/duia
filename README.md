@@ -34,6 +34,13 @@ En la web, la pantalla de chat trae 4 botones con estas entradas. También se pu
 | ⚠️ **Dato faltante** | *Tengo un casamiento de noche y necesito un saco.* | Pide talle y presupuesto en una sola pregunta. |
 | ⚠️ **Evidencia insuficiente** | *Voy a una gala de etiqueta en invierno. Busco una falda. Talle S, presupuesto $150.000.* | Dice que ninguna falda del catálogo sirve para una gala y no inventa. |
 
+### Probar con el catálogo y el stock
+
+La pestaña **Catálogo** lista los productos con su stock por talle. Sirve para contrastar al asistente:
+1. Marcá prendas (p. ej. `SAC-002` y `CAM-001`), elegí talle y presupuesto y apretá **Verificar conjunto**: te dice si es viable, qué está agotado y cuánto falta, con la misma fuente (MongoDB) que usa el asistente.
+2. Hacé clic en un número de stock para cambiarlo y armar escenarios (por ejemplo, dejar `SAC-002` en 0 en talle M) y volvé al **Chat** para ver cómo reacciona el asistente.
+3. `make seed` restablece los datos originales. Para bloquear la edición: `PERMITIR_EDITAR_STOCK=0` en `.env`.
+
 Pestañas **Conjunto** (prendas propias vs catálogo, total, explicación, citas) y **Ranking** (orden semántico vs híbrido por candidato).
 
 ## Repetir la validación

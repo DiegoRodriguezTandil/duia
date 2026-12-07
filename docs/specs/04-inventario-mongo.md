@@ -8,6 +8,9 @@ MongoDB responde **qué se puede comprar**: precio, stock por talle. Nunca lo de
 | Verificar candidatos | `verificar_inventario(ids, talle)` | `find({_id: {$in: ids}})` |
 | Ficha completa | `consultar_producto(id)` | `find_one({_id})` — tool `consultar_inventario` |
 | Alternativas | `buscar_en_stock(cat, talle, precio_max, ids_permitidos)` | `find({categoria, "stock.M": {$gt: 0}, precio: {$lte}, _id: {$in}}).sort(precio)` — tool `buscar_alternativas` |
+| Listar catálogo | `listar_catalogo(cat, talle, con_stock, precio_max)` | `find({categoria, "stock.M": {$gt: 0}, precio: {$lte}})` — `GET /api/catalogo` |
+| Verificar un conjunto a mano | `verificar_conjunto(ids, talle, presupuesto)` | reutiliza `verificar_inventario` — `POST /api/conjuntos/verificar` |
+| Escenarios de prueba | `ajustar_stock(id, talle, cantidad)` | `update_one({_id}, {$set: {"stock.M": n}})` — `PUT /api/productos/{id}/stock` (apagable con `PERMITIR_EDITAR_STOCK=0`) |
 | Estado de conversación | checkpointer `MongoDBSaver` | colecciones `conversaciones` / `conversaciones_writes` |
 | Carga | `scripts/cargar_mongo.py` | `replace_one(..., upsert=True)` + índice `(categoria, precio)` |
 

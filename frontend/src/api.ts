@@ -1,4 +1,4 @@
-import type { ChatResponse, Health, Turno } from './types'
+import type { CatalogoItem, ChatResponse, FiltrosCatalogo, Health, Talle, Turno, Verificacion } from './types'
 
 async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...init })
@@ -23,3 +23,19 @@ export const recuperarSesion = (id: string) =>
 export const borrarSesion = (id: string) => pedir<{ borrados: number }>(`/api/sesiones/${id}`, { method: 'DELETE' })
 
 export const salud = () => pedir<Health>('/api/health')
+
+export function catalogo(f: FiltrosCatalogo) {
+  const p = new URLSearchParams()
+  if (f.categoria) p.set('categoria', f.categoria)
+  if (f.talle) p.set('talle', f.talle)
+  if (f.q.trim()) p.set('q', f.q.trim())
+  if (f.con_stock) p.set('con_stock', 'true')
+  if (f.precio_max) p.set('precio_max', f.precio_max)
+  return pedir<CatalogoItem[]>(`/api/catalogo?${p}`)
+}
+
+export const editarStock = (id: string, talle: Talle, cantidad: number) =>
+  pedir<unknown>(`/api/productos/${id}/stock`, { method: 'PUT', body: JSON.stringify({ talle, cantidad }) })
+
+export const verificarConjunto = (ids: string[], talle: Talle, presupuesto: number | null) =>
+  pedir<Verificacion>('/api/conjuntos/verificar', { method: 'POST', body: JSON.stringify({ ids, talle, presupuesto }) })

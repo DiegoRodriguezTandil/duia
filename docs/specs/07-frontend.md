@@ -8,6 +8,7 @@ Origen: prototipo descartable `PROTOTYPE-vestuario-fiesta-ui.standalone.html` (p
 | Chat | `ChatPanel` + `ContextPanel` | conversación, respuestas rápidas (`sugerencias`), 4 ejemplos para la cátedra; panel con evento/momento/temporada/talle/presupuesto/detalles, prendas propias y estado del sistema (`/api/health`) |
 | Conjunto | `OutfitView` | **Tuyo** (borde punteado) vs **Catálogo** (borde lleno) con id, talle, stock y precio; total vs presupuesto; explicación y citas. Si `restriccion`/`sin_evidencia`: bloque con la condición que falla |
 | Ranking | `RankingView` | slopegraph semántica → híbrido por categoría + tabla con puntajes, posiciones y motivo de no viabilidad |
+| Catálogo | `CatalogoView` | tabla de productos con **stock por talle** (rojo = agotado) y filtros (categoría, talle, precio máx., texto, solo con stock). **Probador:** marcar prendas, elegir talle y presupuesto y verificar el conjunto contra Mongo (misma fuente que el asistente). Clic en un número de stock lo edita para probar escenarios; si ya había una verificación, se recalcula |
 
 ## Vocabulario único (UI)
 **Tuyo** / **Catálogo** · puntajes **Semántica**, **Contexto**, **Híbrido** · estados: viable / no viable.

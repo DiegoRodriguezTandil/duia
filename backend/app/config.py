@@ -32,4 +32,7 @@ UMBRAL_GUIA = float(os.getenv("UMBRAL_GUIA", "0.30"))
 MAX_REINTENTOS = int(os.getenv("MAX_REINTENTOS", "2"))
 MAX_OPCIONES = 2  # el Negociador propone hasta 2 opciones
 
+# Permite editar el stock desde la UI/API para armar escenarios de prueba (make seed lo restablece).
+PERMITIR_EDITAR_STOCK = os.getenv("PERMITIR_EDITAR_STOCK", "1") == "1"
+
 CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",")]
