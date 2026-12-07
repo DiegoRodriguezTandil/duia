@@ -10,7 +10,7 @@ from itertools import product
 from pymongo import MongoClient
 
 from . import config
-from .contrato import TALLES
+from .contrato import TALLES, TEMPORADAS_NEUTRAS
 
 W_CTX, W_SEM = 0.6, 0.4  # puntaje híbrido = 0.6 contexto + 0.4 semántica
 
@@ -130,7 +130,7 @@ def puntaje_contexto(v: dict, cand: dict, prefs: dict, formalidad_min: int | Non
     f = 1.0 if cand["formalidad"] >= fm else max(0.0, 1 - (fm - cand["formalidad"]) * 0.4)
     # temporada
     temp = (prefs.get("temporada") or "").lower()
-    t = 1.0 if (not temp or cand["temporada"] in (temp, "todo el año")) else 0.2
+    t = 1.0 if (not temp or cand["temporada"] in (temp, *TEMPORADAS_NEUTRAS)) else 0.2
     # disponibilidad en el talle
     d = 1.0 if v["stock_talle"] > 0 else 0.0
     # precio frente a la cuota del presupuesto

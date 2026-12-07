@@ -46,7 +46,7 @@ Pestañas **Conjunto** (prendas propias vs catálogo, total, explicación, citas
 ## Repetir la validación
 
 ```bash
-make eval        # 7 casos: chequeos automáticos contra MongoDB + LLM juez (gpt-oss-20b)
+make eval        # 8 casos: chequeos automáticos contra MongoDB + LLM juez (gpt-oss-20b)
 ```
 Genera `backend/eval/resultados/resultados.md` y `.json` (entrada, esperado, observado, chequeos, juez). Detalle en [`docs/specs/08-evaluacion.md`](docs/specs/08-evaluacion.md).
 
@@ -69,7 +69,7 @@ Arquitectura, diagramas y decisiones: [`docs/specs/01-arquitectura.md`](docs/spe
 
 ## Datos y persistencia
 
-- `data/productos.json`: 37 productos sintéticos (8 categorías, stock por talle XS–XL). Alimenta Chroma (descripción y metadata) y MongoDB (precio y stock), con el mismo id.
+- `data/productos.json`: 80 productos sintéticos (8 categorías × 10, formalidad 1–5, stock por talle XS–XL; catálogo de Martin, convertido con `backend/scripts/importar_productos.py`). Alimenta Chroma (descripción y metadata) y MongoDB (precio y stock), con el mismo id.
 - `data/guias/*.md`: 7 guías de estilo; cada una declara la formalidad mínima del evento.
 - Procedencia: datos **sintéticos** escritos para este trabajo; la tienda es ficticia.
 - Operaciones NoSQL: verificar stock/precio (`$in`), buscar alternativas (`stock.<talle> > 0`, `precio <= tope`) y guardar/recuperar el estado de la conversación (checkpointer).

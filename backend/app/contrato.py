@@ -9,6 +9,9 @@ from pydantic import BaseModel, Field
 
 CATEGORIAS = ["saco", "camisa", "pantalon", "vestido", "falda", "blusa", "zapatos", "corbata"]
 TALLES = ["XS", "S", "M", "L", "XL"]
+# Temporadas de la ficha. Las neutras sirven para cualquier época del año (no se descartan por temporada).
+TEMPORADAS = ["verano", "invierno", "media estación", "todo el año"]
+TEMPORADAS_NEUTRAS = ("todo el año", "media estación")
 # formalidad: 1 (muy informal) a 5 (etiqueta)
 
 INTENCIONES = ["nueva_busqueda", "cambio_preferencia", "pedir_alternativa", "responde_pregunta", "fuera_de_tema"]

@@ -9,6 +9,7 @@ import json
 from pydantic import BaseModel, Field
 
 from . import config, rag
+from .contrato import TEMPORADAS_NEUTRAS
 from .llm import invocar_estructurado
 
 
@@ -37,7 +38,7 @@ def reglas_duras(candidatos: list[dict], categoria: str, formalidad_min: int | N
             motivo = "categoría distinta"
         elif formalidad_min and c["formalidad"] < formalidad_min:
             motivo = f"formalidad {c['formalidad']} menor a la mínima del evento ({formalidad_min})"
-        elif temporada in ("verano", "invierno") and c["temporada"] not in (temporada, "todo el año"):
+        elif temporada in ("verano", "invierno") and c["temporada"] not in (temporada, *TEMPORADAS_NEUTRAS):
             motivo = f"prenda de {c['temporada']}, el evento es de {temporada}"
         elif c["score"] < umbral:
             motivo = f"score {c['score']:.2f} menor al umbral {umbral:.2f}"

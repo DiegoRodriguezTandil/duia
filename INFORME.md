@@ -30,7 +30,7 @@ flowchart TD
 | FastAPI | interfaz de prueba con `/docs` | Streamlit (acordado inicialmente): se eligió API + React por el frontend a medida |
 
 ## 3. RAG y corpus (A)
-- Corpus: 37 fichas de producto y 7 guías (23 chunks). Datos sintéticos. Detalle en `docs/specs/03-rag-chroma.md`.
+- Corpus: 80 fichas de producto (catálogo de Martin) y 11 guías (37 chunks). Datos sintéticos. Detalle en `docs/specs/03-rag-chroma.md`.
 - Estrategia: Chroma con coseno, embeddings multilingües; Check Relevance en dos capas (reglas duras + criterio blando) y Rewrite (≤2 reintentos); evidencia insuficiente → no responde; falta solo la guía → advertencia.
 - Métricas de recuperación (`make umbral`): **[COMPLETAR]** Recall@1/3/5 = … · MRR = … · umbral elegido = … (criterio: …).
 
@@ -58,6 +58,7 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 | C5 otra alternativa | | | | |
 | C6 cambio de preferencia | | | | |
 | C7 fuera de tema | | | | |
+| C8 agotado en todos los talles | | | | |
 
 ### Revisión manual de al menos una evaluación del juez
 **[COMPLETAR]** Caso: … · Puntajes del juez: … · Mi revisión: … · ¿Coincide? … · Por qué: …
@@ -66,7 +67,7 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 **[COMPLETAR]** Formato: qué pasó → evidencia → causa → qué se hizo o se asume como limitación.
 
 ## 7. Limitaciones
-- Datos sintéticos y catálogo chico (37 productos); los resultados no generalizan a un catálogo real.
+- Datos sintéticos y catálogo chico (80 productos); los resultados no generalizan a un catálogo real.
 - Sin perfil de usuario ni filtrado colaborativo (sin datos de usuarios).
 - Sin fotos de prendas propias (modelo no multimodal).
 - El Verificador de respuesta valida ids, no montos en texto libre del Negociador.

@@ -26,7 +26,7 @@ make start        # construye y levanta TODO (Mongo, Chroma, seed, API, web) →
 make logs         # logs del backend
 make seed         # recarga data/ en Mongo y Chroma
 make conexion     # Groq / Mongo / Chroma / embeddings
-make eval         # 7 casos: checks automáticos + LLM juez → backend/eval/resultados/
+make eval         # 8 casos: checks automáticos + LLM juez → backend/eval/resultados/
 make umbral       # Recall@k, MRR, calibración de UMBRAL_SCORE
 make reset        # borra volúmenes
 # desarrollo sin contenedores para app: make dev-bases · make dev-seed · make dev-backend · make dev-frontend
@@ -61,7 +61,9 @@ docs/specs/              especificaciones (leer antes de cambiar comportamiento)
 8. **Datos obligatorios** (evento, talle, presupuesto) se piden **todos juntos en una sola pregunta**.
 9. **Orden del Negociador:** otro talle → otro producto en presupuesto → subir presupuesto (diciendo cuánto) → otra prenda; hasta 2 opciones y siempre pregunta.
 10. **No hay tests unitarios** (acuerdo del grupo, fuera de scope). Sí hay evaluación de ≥5 casos (`make eval`) con checks automáticos + LLM juez distinto del modelo del agente y revisión manual de al menos una evaluación.
-11. **Secretos:** nada de claves en código, specs ni commits. Cada integrante usa su propia key de Groq.
+11. **Specs siempre al día (SIEMPRE):** todo cambio de código, datos o contrato actualiza `docs/specs/` (y CLAUDE.md/skills si corresponde) **en el mismo cambio**. Si el código y el spec difieren, el spec dice cuál es el estado actual y cuál el diseño acordado pendiente.
+12. **Eventos y categorías son claves fijas** (la guía define 9 claves de evento; `CATEGORIAS` define 8 categorías): nada de texto libre en el contrato. Estado y cambios pendientes en `docs/specs/02-contrato-datos.md`.
+13. **Secretos:** nada de claves en código, specs ni commits. Cada integrante usa su propia key de Groq.
 
 ## Desviaciones respecto de `TP6_Acuerdos_del_grupo.pdf`
 - Interfaz: **React + FastAPI** en lugar de Streamlit (el enunciado admite "una API con documentación interactiva" → `/docs`).

@@ -28,7 +28,7 @@ Reglas:
   pedir_alternativa ("otra opción", "mostrame otro") | responde_pregunta (contesta lo que el asistente preguntó) |
   fuera_de_tema (no tiene que ver con elegir ropa para una fiesta).
 - Completá SOLO lo que dice o cambia el último mensaje; lo demás dejalo en null / lista vacía.
-- evento: texto corto en minúsculas ("casamiento", "gala", "cumpleaños", "cena", "fiesta en la playa").
+- evento: texto corto en minúsculas ("casamiento", "gala", "cumpleaños", "bautismo", "graduación", "evento de trabajo", "fiesta en la playa").
 - momento: "dia" o "noche". temporada: "verano", "invierno", "otoño" o "primavera". Estamos en Argentina
   (hemisferio sur): enero es verano, julio es invierno.
 - talle: uno de {', '.join(TALLES)} (mayúsculas). presupuesto: entero en pesos, sin símbolos ("280 mil" = 280000).

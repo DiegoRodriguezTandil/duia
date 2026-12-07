@@ -5,13 +5,14 @@ Requisito: ≥5 casos con entrada, resultado esperado, salida observada y result
 ## Casos (`backend/eval/casos.json`)
 | Id | Tipo | Entrada resumida | Esperado |
 |---|---|---|---|
-| C1 | típico | casamiento de noche en enero, saco+camisa, talle M, $280.000, pantalón negro propio | `recomendacion`; stock en M; total ≤ presupuesto; cita guías |
+| C1 | típico | casamiento de noche en enero, saco+camisa, talle L, $300.000, pantalón negro propio | `recomendacion`; stock en L; total ≤ presupuesto; cita guías |
 | C2 | dato faltante | "casamiento de noche, necesito un saco" | `faltan_datos`; pide talle **y** presupuesto en una pregunta |
-| C3 | evidencia insuficiente | gala de invierno, falda, S, $150.000 | `sin_evidencia` (ninguna falda llega a formalidad 5) |
+| C3 | evidencia insuficiente | gala de invierno, falda verde, S, $150.000 | `sin_evidencia` (las faldas de formalidad 5 no son verdes) |
 | C4 | restricción incumplida | saco para casamiento, XL, $100.000 | `restriccion` = presupuesto, con `falta` y pregunta |
-| C5 | otra alternativa | C1 + "mostrame otra alternativa" | saco distinto; conserva talle/presupuesto |
-| C6 | cambio de preferencia | C1 + "el azul no me convence, ¿verde oscuro?" | saco verde con stock en M; conserva contexto |
+| C5 | otra alternativa | C1 (talle L, $400.000) + "mostrame otra alternativa" | saco distinto; conserva talle/presupuesto |
+| C6 | cambio de preferencia | C1 + "el negro no me convence, ¿bordó?" (casamiento en julio) | saco bordó con stock en L; conserva contexto |
 | C7 | fuera de tema | "¿capital de Francia?" | `fuera_de_tema`; no recomienda |
+| C8 | agotado en todos los talles | gala en verano, vestido, M, $500.000 | `restriccion`; el único vestido apto (VES-009) tiene stock 0 en todos los talles; no lo recomienda |
 
 ## Validación en dos capas (`make eval`)
 1. **Automática (código, contra MongoDB):** `estado`, `precio_stock_mongo` (precio, talle y stock del conjunto coinciden con Mongo), `dentro_presupuesto`, `ids_existentes`, `cita_guia`, `pregunta_final`, `pide_talle_y_presupuesto`, `no_recomienda`, `diagnostico_presupuesto`, `conserva_contexto`, `distinto_turno_anterior`, `color_pedido:<color>`, `incluye_categorias:<a,b>`.

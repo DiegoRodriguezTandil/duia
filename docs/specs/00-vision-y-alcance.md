@@ -24,7 +24,7 @@ Una persona busca un conjunto para una fiesta. Sabe a qué evento va y tiene alg
 - Análisis de fairness por subgrupo: los datos no incluyen atributos de personas; se puede analizar cobertura por talle del catálogo (ver `08-evaluacion.md`).
 
 ## Criterios de éxito
-1. Los 7 casos de `backend/eval/casos.json` pasan los checks automáticos.
+1. Los 8 casos de `backend/eval/casos.json` pasan los checks automáticos.
 2. Ningún precio, talle o stock mostrado difiere de MongoDB.
 3. `make start` levanta todo desde una copia limpia con solo `GROQ_API_KEY`.
 4. Cada integrante puede defender su parte (RAG / inventario / orquestación; el frontend es del integrante que lo construyó).

@@ -13,10 +13,10 @@ const CLAVE = 'hilvan.session'
 
 // Entradas preparadas para la cátedra: un caso exitoso y casos problemáticos
 const EJEMPLOS = [
-  { etiqueta: 'Caso exitoso', texto: 'Tengo un casamiento a la noche en enero. Busco un saco que combine con mi pantalón negro de vestir. Uso talle M y tengo hasta $280.000 como máximo; si alcanza, también una camisa.' },
+  { etiqueta: 'Caso exitoso', texto: 'Tengo un casamiento a la noche en enero. Busco un saco que combine con mi pantalón negro de vestir. Uso talle L y tengo hasta $300.000 como máximo; si alcanza, también una camisa.' },
   { etiqueta: 'Restricción incumplida', texto: 'Casamiento de noche en verano, necesito un saco para mi pantalón negro. Talle XL, máximo $100.000.' },
   { etiqueta: 'Faltan datos', texto: 'Tengo un casamiento de noche y necesito un saco.' },
-  { etiqueta: 'Evidencia insuficiente', texto: 'Voy a una gala de etiqueta en invierno. Busco una falda. Talle S, presupuesto $150.000.' },
+  { etiqueta: 'Evidencia insuficiente', texto: 'Voy a una gala de etiqueta en invierno. Busco una falda de color verde. Talle S, presupuesto $150.000.' },
 ]
 
 export default function App() {

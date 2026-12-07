@@ -1,6 +1,6 @@
 ---
 evento: casamiento_dia
-formalidad_min: 3
+formalidad_min: 2
 ---
 # Casamiento de día
 

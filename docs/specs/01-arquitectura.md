@@ -49,7 +49,7 @@ Las salidas terminan el turno; el estado queda en Mongo (`thread_id = session_id
 
 ## Decisiones de diseño
 - **Chroma dice qué sirve; Mongo dice qué se puede comprar.** Talle, stock y precio cambian y no son semánticos: nunca se indexan.
-- **Cada guía declara `formalidad_min`** (gala = 5, casamiento de noche = 4…). Cada producto declara `formalidad` 1–5. Ambos lados comparten el id de producto.
+- **Cada guía declara `formalidad_min`** (gala = 5, casamiento de noche = 4…). Se pasará a una guía de 9 claves fijas de evento (ver `03-rag-chroma.md`); hoy el evento es texto libre. Cada producto declara `formalidad` 1–5. Ambos lados comparten el id de producto.
 - **Agentic RAG de la clase, adaptado:** Agent → Tool → Check Relevance → Rewrite → Generate. El Rewrite reformula solo la query de la categoría que falló y la manda directo al retriever, porque la intención ya está estructurada en el estado.
 - **Frameworks:** LangChain (LLM, tools, salida estructurada) · LangGraph (grafo, estado, checkpointer) · FastAPI (interfaz de prueba) · Chroma (vectores) · MongoDB (catálogo y estado). DeepAgents no se usa: flujo corto y conocido.
 - **Modelo juez distinto del agente** (`gpt-oss-20b` vs `gpt-oss-120b`) para no autoevaluarse.

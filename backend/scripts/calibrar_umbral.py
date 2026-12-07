@@ -7,16 +7,18 @@ from app import rag
 
 # (query, categoria, ids relevantes)
 ETIQUETAS = [
-    ("saco oscuro y liviano para casamiento de noche en verano", "saco", {"SAC-001", "SAC-002", "SAC-004", "SAC-005"}),
-    ("saco elegante de lino azul para evento formal", "saco", {"SAC-001", "SAC-002"}),
-    ("saco abrigado de terciopelo para gala de invierno", "saco", {"SAC-007", "SAC-010"}),
-    ("camisa blanca clásica para usar bajo un saco oscuro", "camisa", {"CAM-001", "CAM-002"}),
-    ("zapatos negros de cuero formales", "zapatos", {"ZAP-001", "ZAP-005"}),
-    ("vestido largo elegante para gala", "vestido", {"VES-001", "VES-004"}),
-    ("vestido liviano para casamiento de noche en verano", "vestido", {"VES-005", "VES-002"}),
-    ("pantalón informal de verano", "pantalon", {"PAN-003"}),
-    ("corbata o moño de etiqueta", "corbata", {"COR-002", "COR-001"}),
-    ("blusa de seda para cena elegante", "blusa", {"BLU-001"}),
+    ("saco oscuro y elegante para casamiento de noche", "saco", {"SAC-007", "SAC-008", "SAC-009", "SAC-010"}),
+    ("blazer de lino para un cumpleaños de verano", "saco", {"SAC-003", "SAC-002"}),
+    ("saco abrigado de terciopelo para gala de invierno", "saco", {"SAC-008", "SAC-010"}),
+    ("camisa blanca clásica para usar bajo un saco", "camisa", {"CAM-005", "CAM-009", "CAM-010", "CAM-003"}),
+    ("zapatos negros de cuero formales", "zapatos", {"ZAP-007", "ZAP-009"}),
+    ("vestido largo elegante para gala", "vestido", {"VES-009", "VES-010", "VES-007"}),
+    ("vestido liviano para casamiento de día en verano", "vestido", {"VES-005", "VES-004"}),
+    ("pantalón cómodo e informal para una fiesta casual", "pantalon", {"PAN-001", "PAN-002"}),
+    ("corbata de seda para casamiento de noche", "corbata", {"COR-007", "COR-008", "COR-009"}),
+    ("falda larga elegante para una gala", "falda", {"FAL-009", "FAL-010", "FAL-007"}),
+    ("moño de etiqueta para smoking", "corbata", {"COR-009", "COR-010"}),
+    ("blusa de seda elegante para una gala", "blusa", {"BLU-009", "BLU-010"}),
 ]
 
 
