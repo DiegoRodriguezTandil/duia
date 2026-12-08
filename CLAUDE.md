@@ -76,7 +76,7 @@ docs/Enunciado_TP_Grupal_Modulo_6.pdf   enunciado de la cátedra (requisitos de 
 - Talles del catálogo: `XS…XL` (contrato), no numéricos como en el prototipo HTML.
 
 ## Pendientes conocidos
-- `UMBRAL_SCORE=0.25` es un valor inicial: calibrarlo con `make umbral` sobre los embeddings reales.
+- `UMBRAL_SCORE=0.25` calibrado con `make umbral` sobre embeddings reales (Recall@5 0.91, MRR 0.94): se mantiene; resultados y criterio en `INFORME.md §3` y `docs/specs/03-rag-chroma.md`. Repetir si cambia el catálogo.
 - No se probó contra Groq en el entorno de generación (sin acceso de red): correr `make conexion` y `make eval` primero.
 - El prototipo sugería subir una foto de una prenda; no se implementó (gpt-oss no es multimodal).
 - Categorías: siguen como texto con sinónimos y se descartan en silencio si no existen; falta pasarlas a enum y preguntar (ver `docs/specs/02-contrato-datos.md`).

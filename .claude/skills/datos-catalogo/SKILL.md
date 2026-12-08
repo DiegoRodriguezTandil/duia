@@ -9,7 +9,7 @@ Los datos son **sintéticos** (tienda ficticia). Fuente única: `data/productos.
 ## Producto (`productos.json`)
 ```json
 { "id": "SAC-011", "nombre": "…", "categoria": "saco", "descripcion": "1–2 frases semánticas",
-  "metadata": {"color": "azul noche", "color_hex": "#1F2A44", "formalidad": 4, "temporada": "verano|invierno|todo el año",
+  "metadata": {"color": "azul noche", "color_hex": "#1F2A44", "formalidad": 4, "temporada": "verano|invierno|media estación|todo el año",
                "material": "lino", "ocasiones": ["casamiento_noche"]},
   "precio": 199900, "stock": {"XS":0,"S":1,"M":3,"L":2,"XL":0} }
 ```

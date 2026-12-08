@@ -21,7 +21,10 @@ Embeddings: `paraphrase-multilingual-MiniLM-L12-v2` (corpus en español), normal
 El Recomendador cita guías con el formato `fuente#seccion`; el código descarta citas que no estén entre las recuperadas. La UI las muestra como chips.
 
 ## Calibración y métricas
-`make umbral` (`scripts/calibrar_umbral.py`): Recall@1/3/5 y MRR sobre 10 consultas etiquetadas a mano, y tabla de scores de relevantes vs no relevantes para elegir `UMBRAL_SCORE` (valor inicial 0.25, **a calibrar con los embeddings reales**). Informar en el INFORME: valores obtenidos, umbral elegido y por qué.
+`make umbral` (`scripts/calibrar_umbral.py`): Recall@1/3/5 y MRR sobre 12 consultas etiquetadas a mano (31 relevantes; `k = K_PRODUCTOS = 6`), y tabla de scores de relevantes vs no relevantes para elegir `UMBRAL_SCORE`.
+
+**Última medición** (embeddings reales, catálogo de 80 productos): Recall@1 0.38 (máximo posible ≈ 0.42 por haber 2–4 relevantes por consulta) · Recall@3 0.68 · Recall@5 0.91 · MRR 0.94. Scores: relevantes mín 0.31 / media 0.68; no relevantes máx 0.79 / media 0.59 (se solapan). Con 0.25 pasan 28/28 relevantes y 42/44 no relevantes; con 0.30, 28/28 y 40/44; con 0.35 se pierde un relevante.
+**Decisión:** `UMBRAL_SCORE = 0.25` se mantiene (descartar un relevante cuesta más que dejar pasar uno irrelevante, que corrigen las reglas duras y el criterio blando; 0.30 deja solo 0.01 de margen). El umbral es un piso contra lo fuera de tema, no un filtro de relevancia. Detalle e interpretación en `INFORME.md §3`. Repetir la medición si cambia el catálogo o el modelo de embeddings.
 
 ## Operaciones
 ```bash

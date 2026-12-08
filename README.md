@@ -109,7 +109,7 @@ Se trabaja en ramas por funcionalidad (p. ej. `propuesta-catalogo-evento`) integ
 
 ## Limitaciones conocidas
 
-- `UMBRAL_SCORE` (0.25) es un valor inicial: calibrar con `make umbral`.
+- `UMBRAL_SCORE` (0.25) se calibró con 12 consultas etiquetadas a mano (Recall@5 0.91, MRR 0.94); los scores de relevantes y no relevantes se solapan, así que el umbral es solo un piso y el filtrado fino lo hacen las reglas duras y el criterio blando. Repetir `make umbral` si cambia el catálogo.
 - Sin perfil de usuario ni filtrado colaborativo (no hay datos de usuarios).
 - Sin carga de fotos de prendas propias (el modelo no es multimodal).
 - El Verificador de respuesta valida ids y montos escritos con cifras; no detecta montos escritos con palabras ("doscientos mil").

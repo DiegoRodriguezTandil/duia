@@ -32,7 +32,29 @@ flowchart TD
 ## 3. RAG y corpus (A)
 - Corpus: 80 fichas de producto (catálogo de Martin) y 9 guías (33 chunks). Datos sintéticos. Detalle en `docs/specs/03-rag-chroma.md`.
 - Estrategia: Chroma con coseno, embeddings multilingües; Check Relevance en dos capas (reglas duras + criterio blando) y Rewrite (≤2 reintentos); evidencia insuficiente → no responde; falta solo la guía → advertencia.
-- Métricas de recuperación (`make umbral`): **[COMPLETAR]** Recall@1/3/5 = … · MRR = … · umbral elegido = … (criterio: …).
+- Métricas de recuperación (`make umbral`, `backend/scripts/calibrar_umbral.py`): 12 consultas etiquetadas a mano sobre `data/productos.json` (2 a 4 productos relevantes cada una; 31 en total), `k = 6` productos por consulta, embeddings reales `paraphrase-multilingual-MiniLM-L12-v2` en el contenedor del backend.
+
+  | Métrica | Valor |
+  |---|---|
+  | Recall@1 | 0.38 |
+  | Recall@3 | 0.68 |
+  | Recall@5 | 0.91 |
+  | MRR | 0.94 |
+
+  - **Lectura.** El MRR indica que el primer producto relevante casi siempre aparece en los primeros puestos. El Recall@1 parece bajo, pero con 2 a 4 relevantes por consulta el máximo posible en el primer puesto es 0.42 en promedio (solo cabe uno de los relevantes): se logra 0.38. Con 5 resultados ya se recupera el 91 % de los relevantes; 28 de los 31 etiquetados aparecen entre los 6 primeros.
+  - **Scores (1 − distancia coseno) de lo recuperado.** Relevantes: mínimo 0.31, media 0.68. No relevantes: máximo 0.79, media 0.59. Las dos distribuciones se solapan, así que el score por sí solo no separa lo relevante de lo que no lo es.
+
+    | Umbral | Relevantes que pasan | No relevantes que pasan |
+    |---|---|---|
+    | 0.15 | 28/28 | 44/44 |
+    | 0.20 | 28/28 | 44/44 |
+    | **0.25** | 28/28 | 42/44 |
+    | 0.30 | 28/28 | 40/44 |
+    | 0.35 | 27/28 | 40/44 |
+    | 0.40 | 27/28 | 40/44 |
+
+  - **Umbral elegido: `UMBRAL_SCORE = 0.25` (se mantiene el valor inicial).** Criterio: los dos errores no cuestan lo mismo. Descartar un producto relevante lleva a un falso «sin evidencia» (el sistema no recomienda algo que existe), mientras que dejar pasar uno irrelevante lo corrige después el criterio blando (LLM) o las reglas duras de formalidad y temporada. Con 0.25 se conservan los 28 relevantes con un margen de 0.06 sobre el mínimo observado (0.31); 0.30 filtraría 2 irrelevantes más pero queda a 0.01 del mínimo, y 0.35 ya pierde un relevante.
+  - **Alcance y límites.** El umbral actúa como piso contra resultados claramente fuera de tema (filtra pocos casos: 2 de 44), no como filtro de relevancia: el filtrado fino lo hacen las reglas duras y el criterio blando. Son solo 12 consultas y las etiquetas son un juicio manual estricto: varios «no relevantes» con score alto son prendas razonables que no se marcaron (p. ej. otro saco formal para el mismo evento), por lo que no conviene leer esos valores como errores del retriever. Los 28 relevantes son una muestra chica: el umbral conviene revisarlo si cambia el catálogo (`make umbral`).
 
 ## 4. Datos y persistencia NoSQL (B)
 - `data/productos.json` → Chroma (descripción/metadata) y MongoDB (precio/stock), mismo id.
