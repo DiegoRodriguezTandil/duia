@@ -6,7 +6,7 @@ Base: `http://localhost:8000` · docs interactivas: `/docs` · el frontend usa `
 |---|---|---|
 | POST | `/api/chat` | Un turno. Body `{mensaje, session_id?}`. Sin `session_id` crea una conversación |
 | GET | `/api/sesiones/{id}` | Recupera mensajes, preferencias y último `ui` desde Mongo |
-| DELETE | `/api/sesiones/{id}` | Borra la conversación |
+| DELETE | `/api/sesiones/{id}` | Borra la conversación (usado por "Reiniciar conversación"). Idempotente: `{borrados: 0}` si no existe. Si hay un `/api/chat` en curso de esa sesión, puede dejar un checkpoint huérfano que ya nadie referencia |
 | GET | `/api/catalogo` | Catálogo con stock por talle (Mongo) + color/formalidad/temporada (Chroma). Filtros: `categoria`, `talle` (solo con stock en ese talle), `con_stock`, `precio_max`, `q` (id o nombre, sin tildes) |
 | POST | `/api/conjuntos/verificar` | **Probador**: body `{ids, talle, presupuesto?}` → estado de cada prenda (`ok`/`agotado`/`inexistente`), total, `falta`, `viable`, `problemas`, `advertencias`. Misma fuente que el asistente (Mongo), sin LLM |
 | PUT | `/api/productos/{id}/stock` | Fija el stock de un talle `{talle, cantidad}` para armar escenarios de prueba. `403` si `PERMITIR_EDITAR_STOCK=0`; `make seed` lo restablece |
@@ -32,7 +32,9 @@ Errores: `503` con `detail` si falla el turno (Groq caído, Mongo caído…); `4
   "ranking": { "saco": [ {"id","nombre","semantica","contexto","hibrido","viable","motivo","pos_semantica","pos_hibrido"} ] },
   "diagnostico": { "restriccion":"presupuesto|stock|evidencia|sin_candidatos", "falta":24000, "detalle":"…", "faltan":[…] } ,
   "sugerencias": ["Otra alternativa", "Cambiar el presupuesto"],   // respuestas rápidas para la UI
-  "advertencias": ["No encontré una guía de estilo para …"]
+  "advertencias": ["No tengo una guía de estilo para tu evento: la selección se apoya solo en las fichas de producto."]
 }
 ```
+`contexto.evento` es una de las 9 claves fijas (`casamiento_dia`…`otro`) o `null`; el frontend la traduce con `NOMBRE_EVENTO`. El campo `segundos` de `Turno` en `types.ts` es **solo del frontend** (tiempo de respuesta medido en el navegador); no viene de la API.
+
 Garantías: `precio`, `stock` y `talle` de los ítems `catalogo` provienen de Mongo en ese turno; `total ≤ contexto.presupuesto` cuando `estado = recomendacion`.

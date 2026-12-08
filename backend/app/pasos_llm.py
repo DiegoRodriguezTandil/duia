@@ -28,10 +28,11 @@ Reglas:
   pedir_alternativa ("otra opción", "mostrame otro") | responde_pregunta (contesta lo que el asistente preguntó) |
   fuera_de_tema (no tiene que ver con elegir ropa para una fiesta).
 - Completá SOLO lo que dice o cambia el último mensaje; lo demás dejalo en null / lista vacía.
-- evento: UNA de estas claves exactas: {', '.join(EVENTOS)}.
-  casamiento_dia / casamiento_noche según el momento (si dice "casamiento" sin momento, dejá evento en null);
-  cumpleanos (cumpleaños); evento_corporativo (trabajo, oficina, reunión de negocios); fiesta_casual (juntada, asado,
-  fiesta informal, fiesta en la playa); gala (etiqueta rigurosa); graduacion; bautismo; otro = no encaja en ninguna.
+- evento: UNA de estas claves: {', '.join(k for k in EVENTOS if k != "otro")}.
+  Un evento de trabajo o una cena de fin de año de la empresa = evento_corporativo; una recibida o fiesta de egresados
+  = graduacion. Si el evento no encaja en ninguna clave (cena, fiesta en la playa, comunión...), usá "otro".
+  Casamiento sin aclarar si es de día o de noche: evento = null (el sistema lo va a preguntar). Si en la conversación
+  previa ya se habló de un casamiento y ahora aclara el horario, devolvé la clave completa (casamiento_dia o casamiento_noche).
 - momento: "dia" o "noche". temporada: "verano", "invierno", "otoño" o "primavera". Estamos en Argentina
   (hemisferio sur): enero es verano, julio es invierno.
 - talle: uno de {', '.join(TALLES)} (mayúsculas). presupuesto: entero en pesos, sin símbolos ("280 mil" = 280000).

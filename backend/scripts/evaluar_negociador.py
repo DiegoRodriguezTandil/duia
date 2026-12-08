@@ -40,13 +40,13 @@ PESOS_CONTEXTO = {"semántico": 0.0, "híbrido 0.4/0.6": 0.4, "híbrido 0.6/0.4 
 
 @lru_cache(maxsize=None)
 def _aptos(evento: str, temporada: str) -> tuple:
-    return tuple(n.ids_aptos(rag.formalidad_evento(evento), temporada))
+    return tuple(n.ids_aptos(relevancia.formalidad_minima(evento), temporada))
 
 
 @lru_cache(maxsize=None)
 def _candidatos(evento: str, temporada: str, categoria: str) -> tuple:
     encontrados = rag.buscar_productos(f"{categoria} para {evento.replace('_', ' ')} en {temporada}", categoria, [])
-    ok, _ = relevancia.reglas_duras(encontrados, categoria, rag.formalidad_evento(evento), config.UMBRAL_SCORE, temporada)
+    ok, _ = relevancia.reglas_duras(encontrados, categoria, relevancia.formalidad_minima(evento), config.UMBRAL_SCORE, temporada)
     return tuple(c["id"] for c in ok)
 
 
@@ -94,7 +94,7 @@ def hay_solucion(e: dict, catalogo: dict) -> bool:
 
 def violaciones(e: dict, opciones: list[dict], catalogo: dict, fichas: dict) -> int:
     """Revisa las opciones ofrecidas contra Mongo y productos.json, sin usar validar_opcion."""
-    fmin = rag.formalidad_evento(e["evento"]) or 1
+    fmin = relevancia.formalidad_minima(e["evento"]) or 1
     mal = 0
     for o in opciones:
         for i in o["items"]:
@@ -144,7 +144,7 @@ def medir_ranking() -> dict:
     vistas = {v: {p: [] for p in PESOS_CONTEXTO} for v in ("recuperados", "elegibles")}
     for (consulta, categoria, relevantes), (evento, temporada, detalles) in zip(ETIQUETAS, CONTEXTOS, strict=True):
         encontrados = rag.buscar_productos(consulta, categoria, [])
-        fmin = rag.formalidad_evento(evento)
+        fmin = relevancia.formalidad_minima(evento)
         pasan, _ = relevancia.reglas_duras(encontrados, categoria, fmin, config.UMBRAL_SCORE, temporada)
         prefs = {"temporada": temporada, "detalles": detalles}
         for talle, presupuesto, prendas in product(TALLES, (150_000, 300_000, 600_000), (1, 2)):

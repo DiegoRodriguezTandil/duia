@@ -20,7 +20,8 @@ Los campos transitorios se reinician en cada turno (`CAMPOS_TRANSITORIOS`); pers
 ```python
 # A → C (rag.py)
 buscar_productos(query, categoria, excluir_ids) -> [{"id","score","texto","categoria","formalidad","color", ...}]
-buscar_guia_estilo(query) -> [{"fuente","seccion","texto","score","formalidad_min","evento"}]
+buscar_guia_estilo(query, evento=None) -> [{"fuente","seccion","texto","score","formalidad_min","evento"}]   # con `evento`: filtro exacto por clave
+formalidad_por_evento() -> {evento: formalidad_min}   # lee el front matter de data/guias (cacheado)
 # B → C (inventario.py)
 verificar_inventario(ids, talle) -> {id: {"nombre","categoria","precio","stock_talle","talles_con_stock"}}
 armar_conjuntos(verificados, presupuesto, prendas_buscadas) -> {"viable", "conjuntos":[{"items","total","puntaje"}], "diagnostico":{"restriccion","falta",...}}
@@ -28,7 +29,7 @@ armar_conjuntos(verificados, presupuesto, prendas_buscadas) -> {"viable", "conju
 `score` = 1 − distancia coseno. `diagnostico.restriccion ∈ {sin_candidatos, stock, presupuesto}`.
 
 ## Eventos (claves fijas)
-`Evento = Literal[...]` en `backend/app/contrato.py` (`EVENTOS`), 9 claves: `casamiento_dia`, `casamiento_noche`, `cumpleanos`, `evento_corporativo`, `fiesta_casual`, `gala`, `graduacion`, `bautismo`, `otro`.
+`EVENTOS` en `backend/app/contrato.py` es un dict **clave → nombre** (`nombre_evento(clave)`, p. ej. «un casamiento de noche»; se usa en las queries y en los prompts); `Evento = Literal[tuple(EVENTOS)]` tipa `Preferencias.evento`. 9 claves: `casamiento_dia`, `casamiento_noche`, `cumpleanos`, `evento_corporativo`, `fiesta_casual`, `gala`, `graduacion`, `bautismo`, `otro`.
 
 | Clave | `formalidad_min` (guía) | Guía |
 |---|---|---|
@@ -42,11 +43,12 @@ armar_conjuntos(verificados, presupuesto, prendas_buscadas) -> {"viable", "conju
 | `bautismo` | 3 | `bautismo.md` |
 | `otro` | — (sin mínimo) | no tiene; se apoya en las fichas y en `colores_y_telas.md` (`evento: general`) |
 
-- **Mapeo:** "casamiento" sin momento no define evento (el validador lo pide); con momento va a `casamiento_dia` / `casamiento_noche`. Lo que no encaja en ninguna clave es `otro` y **no se pregunta**: se responde con una advertencia visible («no aplico formalidad mínima»).
-- **Formalidad mínima:** lookup exacto por clave (`rag.formalidad_evento`), sin similitud ni `UMBRAL_GUIA`. Los valores de la tabla son los de `data/guias/*.md` hoy; la tabla y los archivos deben coincidir.
+- **Mapeo:** "casamiento" sin momento no define evento (el validador lo pide); con momento va a `casamiento_dia` / `casamiento_noche`. Si ya se habló de un casamiento y ahora aclara el horario, el Intérprete devuelve la clave completa. Lo que no encaja en ninguna clave (cena, fiesta en la playa, comunión…) es `otro` y **no se pregunta**: se responde con una advertencia visible («No tengo una guía de estilo para tu evento…») y sin formalidad mínima. Evento de trabajo o cena de fin de año de la empresa → `evento_corporativo`; recibida o fiesta de egresados → `graduacion`.
+- **Inconsistencia conocida:** el prompt manda «fiesta en la playa» a `otro`, pero `fiesta_casual.md` incluye una sección de playa/aire libre (solo se cita si el evento es `fiesta_casual`). Decidir una de las dos y alinear prompt, guía y esta tabla.
+- **Formalidad mínima:** lookup exacto por clave (`relevancia.formalidad_minima`, que lee el front matter vía `rag.formalidad_por_evento`), sin similitud ni `UMBRAL_GUIA`. Los valores de la tabla son los de `data/guias/*.md` hoy; la tabla y los archivos deben coincidir.
 - **Validación al indexar:** `rag.indexar_guias` falla si una guía declara un `evento` fuera de las claves (salvo `general`).
 - Se quitaron las guías `cena_cocktail` y `fiesta_playa`: ya no son claves (un cóctel o una cena son `otro`; la playa quedó dentro de `fiesta_casual`).
-- Si se agrega o quita una clave: `contrato.py`, la guía correspondiente, el prompt del Intérprete (`pasos_llm.py`), `NOMBRE_EVENTO` en `frontend/src/format.ts`, `ocasiones` de `productos.json` y esta tabla.
+- Si se agrega o quita una clave: `EVENTOS` en `contrato.py`, la guía correspondiente, el prompt del Intérprete (`pasos_llm.py`), `NOMBRE_EVENTO` en `frontend/src/format.ts`, `ocasiones` de `productos.json` y esta tabla.
 
 ## Categorías (claves fijas)
 Conjunto cerrado de 8 claves, fuente de verdad `CATEGORIAS` en `backend/app/contrato.py`: `saco`, `camisa`, `pantalon`, `vestido`, `falda`, `blusa`, `zapatos`, `corbata` (prefijo de id: SAC, CAM, PAN, VES, FAL, BLU, ZAP, COR). Se usan en: catálogo (`productos.json`), filtro de Chroma/Mongo, validación de `/api/catalogo` (422 si no es una clave), `Preferencias.prendas_buscadas` y `prendas_propias[].categoria`, y el frontend (`Swatch.tsx`, `format.ts`).

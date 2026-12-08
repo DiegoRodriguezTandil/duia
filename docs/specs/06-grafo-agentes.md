@@ -8,10 +8,10 @@
 ## Nodos y rutas (`grafo.py`)
 | Nodo | Hace | Termina el turno cuando |
 |---|---|---|
-| `interprete` | `Preferencias` del último mensaje + contexto; `fusionar`; reinicia campos transitorios. `evento` es una de las 9 claves fijas (`otro` si no encaja) | `fuera_de_tema` |
-| `validador` | exige evento, talle y presupuesto, **todos juntos** en una pregunta; default `prendas_buscadas = [saco]` (hoy también cuando la prenda pedida no es una categoría válida; diseño pendiente: preguntar, ver `02-contrato-datos.md`) | faltan datos |
+| `interprete` | `Preferencias` del último mensaje + contexto; `fusionar`; reinicia campos transitorios. `evento` es una de las 9 claves fijas (`otro` si no encaja; `null` si dice «casamiento» sin horario) | `fuera_de_tema` |
+| `validador` | exige evento (si es casamiento, de día o de noche), talle y presupuesto, **todos juntos** en una pregunta; default `prendas_buscadas = [saco]` (hoy también cuando la prenda pedida no es una categoría válida; diseño pendiente: preguntar, ver `02-contrato-datos.md`) | faltan datos |
 | `estilista` | agente: 1 búsqueda de guía + 1 por categoría; red de seguridad por código si omite alguna | — |
-| `relevancia` | `evaluar_categoria` por categoría (2 capas + Rewrite) | — |
+| `relevancia` | `formalidad_minima(evento)` por clave; solo guías del evento o la general; `evaluar_categoria` por categoría (2 capas + Rewrite) | — |
 | `sin_evidencia` | explica qué categoría no tiene evidencia y pregunta cómo seguir | siempre |
 | `inventario` | `verificar_inventario`, puntajes, `armar_conjuntos`, ranking | — |
 | `recomendador` | explica el mejor conjunto; verifica ids; compone texto + total | siempre |

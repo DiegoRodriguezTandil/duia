@@ -9,6 +9,7 @@ from langchain_core.tools import tool
 from langgraph.prebuilt import create_react_agent
 
 from . import rag
+from .contrato import nombre_evento
 from .llm import get_llm
 
 PROMPT = """Sos el Estilista de Hilván, una tienda de ropa. Tu trabajo es BUSCAR en dos fuentes: guías de estilo y
@@ -45,7 +46,7 @@ def _crear_tools(excluir_base: list[str]):
 
 
 def query_por_defecto(prefs: dict, categoria: str) -> str:
-    partes = [categoria, prefs.get("evento"), prefs.get("momento"), prefs.get("temporada"), prefs.get("detalles")]
+    partes = [categoria, nombre_evento(prefs.get("evento")), prefs.get("momento"), prefs.get("temporada"), prefs.get("detalles")]
     return " ".join(str(p) for p in partes if p)
 
 
@@ -54,7 +55,7 @@ def ejecutar_estilista(prefs: dict, buscar: list[str], excluir_ids: list[str]) -
     agente = create_react_agent(get_llm(), _crear_tools(excluir_ids), prompt=PROMPT)
     brief = json.dumps(
         {
-            "evento": prefs.get("evento"), "momento": prefs.get("momento"), "temporada": prefs.get("temporada"),
+            "evento": nombre_evento(prefs.get("evento")), "momento": prefs.get("momento"), "temporada": prefs.get("temporada"),
             "prendas_propias": prefs.get("prendas_propias"), "detalles": prefs.get("detalles"),
             "buscar": buscar, "ids_ya_mostrados": excluir_ids,
         },
@@ -81,7 +82,7 @@ def ejecutar_estilista(prefs: dict, buscar: list[str], excluir_ids: list[str]) -
 
     # Red de seguridad: si el agente se salteó algo, el código completa la búsqueda.
     if not guias:
-        guias = rag.buscar_guia_estilo(" ".join(str(prefs.get(k) or "") for k in ("evento", "momento", "temporada")).strip() or "vestimenta")
+        guias = rag.buscar_guia_estilo(" ".join(str(p) for p in (nombre_evento(prefs.get("evento")), prefs.get("momento"), prefs.get("temporada")) if p))
     for cat in buscar:
         if cat not in candidatos:
             q = query_por_defecto(prefs, cat)

@@ -29,6 +29,7 @@ make conexion     # Groq / Mongo / Chroma / embeddings
 make eval         # 8 casos: checks automáticos + LLM juez → backend/eval/resultados/
 make umbral       # Recall@k, MRR, calibración de UMBRAL_SCORE
 make reset        # borra volúmenes
+make help         # lista todos los comandos
 # desarrollo sin contenedores para app: make dev-bases · make dev-seed · make dev-backend · make dev-frontend
 ```
 Requiere `.env` con `GROQ_API_KEY` (ver `.env.example`). El `.env` real **nunca se sube**.
@@ -43,9 +44,9 @@ backend/app/             PLANO, un archivo por responsabilidad (no crear subcarp
   rag.py · relevancia.py · estilista.py     (A) Chroma, check relevance 2 capas + rewrite, agente Estilista
   inventario.py · negociador.py             (B) Mongo, armado y puntaje, agente Negociador
   pasos_llm.py · grafo.py · api.py          (C) Intérprete/Recomendador, grafo, FastAPI
-backend/scripts/         cargar_mongo (B) · indexar_chroma (A) · seed · probar_conexion · calibrar_umbral · evaluar_negociador (B)
+backend/scripts/         cargar_mongo (B) · indexar_chroma (A) · seed · probar_conexion · calibrar_umbral · importar_productos (convierte y valida un catálogo) · evaluar_negociador (B)
 backend/eval/            casos.json · rubrica_juez.md · correr_eval.py
-frontend/src/            App, api.ts, types.ts, components/{Chat,Context,Outfit,Ranking}
+frontend/src/            App, api.ts, types.ts, format.ts, components/{Chat,Context,Outfit,Ranking,Catalogo,Swatch}
 docs/specs/              especificaciones (leer antes de cambiar comportamiento)
 .claude/skills/          procedimientos para tareas recurrentes
 ```
@@ -62,7 +63,7 @@ docs/specs/              especificaciones (leer antes de cambiar comportamiento)
 9. **Orden del Negociador:** otro talle → otro producto en presupuesto → subir presupuesto (diciendo cuánto) → otra prenda; hasta 2 opciones y siempre pregunta.
 10. **No hay tests unitarios** (acuerdo del grupo, fuera de scope). Sí hay evaluación de ≥5 casos (`make eval`) con checks automáticos + LLM juez distinto del modelo del agente y revisión manual de al menos una evaluación.
 11. **Specs siempre al día (SIEMPRE):** todo cambio de código, datos o contrato actualiza `docs/specs/` (y CLAUDE.md/skills si corresponde) **en el mismo cambio**. Si el código y el spec difieren, el spec dice cuál es el estado actual y cuál el diseño acordado pendiente.
-12. **Eventos y categorías son claves fijas** (`EVENTOS`: 9 claves incluido `otro`; `CATEGORIAS`: 8): nada de texto libre en el contrato. Detalle en `docs/specs/02-contrato-datos.md`.
+12. **Eventos y categorías son claves fijas** (`EVENTOS`: dict clave → nombre, 9 claves incluido `otro`; `CATEGORIAS`: 8): nada de texto libre en el contrato. La formalidad mínima del evento se **lee** de su guía por clave; las citas son solo de la guía del evento pedido o la general. Detalle en `docs/specs/02-contrato-datos.md`.
 13. **Secretos:** nada de claves en código, specs ni commits. Cada integrante usa su propia key de Groq.
 
 ## Desviaciones respecto de `TP6_Acuerdos_del_grupo.pdf`
@@ -77,6 +78,8 @@ docs/specs/              especificaciones (leer antes de cambiar comportamiento)
 - `UMBRAL_SCORE=0.25` es un valor inicial: calibrarlo con `make umbral` sobre los embeddings reales.
 - No se probó contra Groq en el entorno de generación (sin acceso de red): correr `make conexion` y `make eval` primero.
 - El prototipo sugería subir una foto de una prenda; no se implementó (gpt-oss no es multimodal).
+- Categorías: siguen como texto con sinónimos y se descartan en silencio si no existen; falta pasarlas a enum y preguntar (ver `docs/specs/02-contrato-datos.md`).
+- Inconsistencia a resolver: el prompt del Intérprete manda «fiesta en la playa» a `otro`, pero `data/guias/fiesta_casual.md` tiene una sección de playa.
 
 ## Skills del proyecto (`.claude/skills/`)
 `rag-chroma` · `inventario-mongo` · `grafo-langgraph` · `frontend-react` · `datos-catalogo` · `eval-benchmark` · `stack-docker`
