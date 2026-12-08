@@ -73,6 +73,9 @@ def chequear(nombre: str, turnos: list[dict]) -> tuple[bool, str]:
         c = ui.get("contexto") or {}
         arrastrados = {k: c.get(k) for k in ("detalles", "momento", "prendas_propias") if c.get(k)}
         return not arrastrados, "no quedó nada del pedido anterior" if not arrastrados else f"arrastró {arrastrados}"
+    if nombre == "sin_respaldo":  # el texto final lo escribió el LLM y pasó el verificador (no el texto determinista)
+        r = ui.get("respaldo")
+        return not r, "texto del LLM verificado" if not r else f"se usó el texto de respaldo: {r}"
     if nombre == "no_recomienda":
         return not items, "sin productos recomendados"
     if nombre == "diagnostico_presupuesto":

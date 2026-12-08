@@ -134,7 +134,7 @@ Nota sobre C4 (corrida individual del caso): el juez consideró inventados los p
 - Datos sintéticos y catálogo chico (80 productos); los resultados no generalizan a un catálogo real.
 - Sin perfil de usuario ni filtrado colaborativo (sin datos de usuarios).
 - Sin fotos de prendas propias (modelo no multimodal).
-- El Verificador de respuesta valida ids, no montos en texto libre del Recomendador.
+- El Verificador de respuesta valida ids y montos en pesos escritos con cifras ("$282.000", "282 mil"); no detecta montos escritos con palabras ("doscientos mil") ni afirmaciones cualitativas sobre el precio ("es el más barato").
 - Las alternativas del Negociador cumplen formalidad y temporada, pero no se filtran por color ni estilo.
 - El puntaje compara color y tela por coincidencia literal: "blanca" o "negros" no coinciden con "blanco" o "negro".
 - Variabilidad del LLM: un mismo caso puede variar entre corridas.

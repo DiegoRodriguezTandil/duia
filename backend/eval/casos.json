@@ -14,7 +14,8 @@
         "dentro_presupuesto",
         "ids_existentes",
         "cita_guia",
-        "incluye_categorias:saco,camisa"
+        "incluye_categorias:saco,camisa",
+        "sin_respaldo"
       ]
     }
   },
@@ -85,7 +86,8 @@
         "dentro_presupuesto",
         "conserva_contexto",
         "distinto_turno_anterior",
-        "ids_existentes"
+        "ids_existentes",
+        "sin_respaldo"
       ]
     }
   },
@@ -104,7 +106,8 @@
         "precio_stock_mongo",
         "conserva_contexto",
         "color_pedido:bordó",
-        "ids_existentes"
+        "ids_existentes",
+        "sin_respaldo"
       ]
     }
   },

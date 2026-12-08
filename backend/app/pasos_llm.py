@@ -129,11 +129,37 @@ def recomendar(contexto: dict) -> Recomendacion:
 ID_RE = re.compile(r"\b[A-Z]{3}-\d{3}\b")
 
 
+# Montos en pesos: "$282.000", "$ 282000", "282.000 pesos", "282 mil", "$282k", "282 lucas".
+MONTO_RE = re.compile(
+    r"(?:\$\s?(?P<a>\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)(?:\s?(?P<ma>mil|k|lucas)\b)?)"
+    r"|(?:\b(?P<b>\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s?(?:(?P<mb>mil|k|lucas)\b(?:\s?pesos)?|pesos\b))",
+    re.I,
+)
+
+
 def ids_en_texto(texto: str) -> set[str]:
     return set(ID_RE.findall(texto))
 
 
-def verificar_respuesta(texto: str, ids_validos: set[str]) -> tuple[bool, set[str]]:
-    """Todo id mencionado debe existir en lo verificado. -> (ok, ids_inventados)"""
-    inventados = ids_en_texto(texto) - ids_validos
-    return (not inventados), inventados
+def montos_en_texto(texto: str) -> set[int]:
+    """Montos en pesos escritos en el texto, como enteros (282 mil -> 282000)."""
+    out = set()
+    for m in MONTO_RE.finditer(texto):
+        num, mult = (m["a"], m["ma"]) if m["a"] else (m["b"], m["mb"])
+        if mult:  # "282 mil", "1,5 mil": la coma/punto es decimal
+            valor = float(num.replace(",", ".")) * 1000
+        else:     # "$282.000": el punto/coma separa miles
+            valor = float(num.replace(".", "").replace(",", ""))
+        out.add(int(round(valor)))
+    return out
+
+
+def verificar_respuesta(texto: str, ids_validos: set[str], montos_validos: set[int] | None = None) -> tuple[bool, set[str]]:
+    """Todo id mencionado debe existir en lo verificado y, si se pasan montos, todo monto debe ser uno de ellos.
+
+    -> (ok, problemas). Los montos válidos los arma quien llama, a partir de MongoDB (precios, total, presupuesto...).
+    """
+    problemas = {f"id inventado {i}" for i in ids_en_texto(texto) - ids_validos}
+    if montos_validos is not None:
+        problemas |= {f"monto no verificado ${m:,}".replace(",", ".") for m in montos_en_texto(texto) - montos_validos}
+    return (not problemas), problemas
