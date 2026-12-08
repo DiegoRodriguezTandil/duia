@@ -24,7 +24,7 @@ Entrada: solo candidatos **relevantes** (aprobados por Check Relevance), verific
 `contexto = 0.30·formalidad + 0.20·temporada + 0.20·disponibilidad + 0.15·precio + 0.15·detalles`, todo en [0,1] y explicable sin LLM.
 `híbrido = 0.6·contexto + 0.4·semántica`. Se compara con el orden semántico puro (pestaña Ranking; `pos_semantica → pos_hibrido`).
 
-Fairness por talle (cobertura): se puede calcular sobre `productos.json` — fracción de categorías con ≥1 producto con stock en cada talle y precio medio del más barato. Es un análisis **del catálogo** (no hay atributos de personas). Pendiente de ejecutar y reportar en el INFORME.
+Fairness por talle (cobertura): se puede calcular sobre `productos.json` — fracción de categorías con ≥1 producto con stock en cada talle y precio medio del más barato. Es un análisis **del catálogo** (no hay atributos de personas). Resultados en `INFORME.md` §4; hay que recalcularlos si cambia el catálogo.
 
 ## Negociador (agente)
 Orden: 1) mismo producto en otro talle · 2) otro producto dentro del presupuesto · 3) subir presupuesto diciendo cuánto · 4) otra prenda. Hasta 2 opciones; siempre termina preguntando.

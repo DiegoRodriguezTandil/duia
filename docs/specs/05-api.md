@@ -32,7 +32,9 @@ Errores: `503` con `detail` si falla el turno (Groq caído, Mongo caído…); `4
   "ranking": { "saco": [ {"id","nombre","semantica","contexto","hibrido","viable","motivo","pos_semantica","pos_hibrido"} ] },
   "diagnostico": { "restriccion":"presupuesto|stock|evidencia|sin_candidatos", "falta":24000, "detalle":"…", "faltan":[…] } ,
   "sugerencias": ["Otra alternativa", "Cambiar el presupuesto"],   // respuestas rápidas para la UI
-  "advertencias": ["No encontré una guía de estilo para …"]
+  "advertencias": ["No tengo una guía de estilo para tu evento: la selección se apoya solo en las fichas de producto."]
 }
 ```
+`contexto.evento` es una de las 9 claves fijas (`casamiento_dia`…`otro`) o `null`; el frontend la traduce con `NOMBRE_EVENTO`. El campo `segundos` de `Turno` en `types.ts` es **solo del frontend** (tiempo de respuesta medido en el navegador); no viene de la API.
+
 Garantías: `precio`, `stock` y `talle` de los ítems `catalogo` provienen de Mongo en ese turno; `total ≤ contexto.presupuesto` cuando `estado = recomendacion`.

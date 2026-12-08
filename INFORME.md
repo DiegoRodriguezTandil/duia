@@ -37,8 +37,68 @@ flowchart TD
 ## 4. Datos y persistencia NoSQL (B)
 - `data/productos.json` → Chroma (descripción/metadata) y MongoDB (precio/stock), mismo id.
 - Operaciones que resuelve MongoDB: verificar stock y precio por id y talle; buscar alternativas con stock en el talle y bajo un tope de precio; guardar y recuperar el estado de la conversación (checkpointer). Detalle en `docs/specs/04-inventario-mongo.md`.
-- Puntaje de compatibilidad (extensión): `0.6·contexto + 0.4·semántica`; comparación de órdenes en la pestaña Ranking. Cómo se verificó: **[COMPLETAR]**.
-- Cobertura por talle del catálogo (análisis opcional): **[COMPLETAR]**.
+- Negociador: cuando no hay conjunto viable busca en todo el catálogo apto por formalidad y temporada. El agente propone solo ids y talles; el código verifica stock y presupuesto en MongoDB, calcula los totales y redacta la respuesta.
+
+### Puntaje de compatibilidad (extensión)
+`híbrido = 0.6·contexto + 0.4·semántica`, con `contexto = 0.30·formalidad + 0.20·temporada + 0.20·disponibilidad + 0.15·precio + 0.15·detalles`. La pestaña Ranking compara el orden semántico con el híbrido.
+
+**Cómo se verificó**
+
+1. *Prueba controlada* (recuperación y reglas duras, sin el criterio blando del LLM): saco bordó para casamiento de noche, talle L, $300.000 para dos prendas.
+
+| Saco | Semántica | Contexto | Híbrido | Precio |
+|---|---|---|---|---|
+| SAC-008 | 0.540 | 0.952 | **0.787** | $198.000 |
+| SAC-007 | 0.667 | 0.835 | 0.768 | $210.000 |
+| SAC-009 | 0.769 | 0.745 | 0.755 | $340.000 |
+
+El orden se invierte: el color pedido y el precio dentro de la cuota por prenda pesan más que la diferencia semántica.
+
+2. *Flujo completo* (con el criterio blando): en cinco pedidos, ninguna de las cinco listas con dos o más candidatos elegibles cambió de orden. Los cambios de posición que muestra la pestaña Ranking involucraron productos que las reglas o el criterio blando ya habían dejado afuera.
+
+**Interpretación:** entre los candidatos elegibles, formalidad y disponibilidad (y temporada, en verano o invierno) valen 1 para todos, así que solo desempatan precio, detalles y semántica. El puntaje reordena cuando la persona pide un color o tela, o cuando algún candidato supera la cuota de presupuesto por prenda. La comparación con MRR está más abajo.
+
+### Cobertura por talle del catálogo
+Calculada sobre `data/productos.json`: productos con stock en cada talle y categorías (de 8) con al menos uno.
+
+| Talle | Todo el catálogo (de 80) | Formalidad ≥4 (de 32) | Formalidad 5: categorías cubiertas |
+|---|---|---|---|
+| XS | 64 | 24 | 6/8 (sin saco ni zapatos) |
+| S | 63 | 22 | 8/8 |
+| M | 60 | 21 | 6/8 (sin saco ni zapatos) |
+| L | 60 | 26 | 7/8 (sin vestido) |
+| XL | 64 | 22 | 7/8 (sin blusa) |
+
+Con todo el catálogo y con formalidad ≥4, los cinco talles cubren las 8 categorías, y el precio promedio del producto más barato por categoría es parecido ($35.000 a $37.500 y $105.000 a $107.500). Las brechas aparecen al combinar restricciones: con formalidad ≥4 en verano no hay saco en XS ni en M, y en formalidad 5 solo S cubre todas las categorías. Es una limitación del catálogo sintético; no se analizan atributos de personas.
+
+### Calidad de la negociación y del ranking
+Medidas con `python -m scripts.evaluar_negociador`, sin LLM: los candidatos salen de la recuperación más las reglas duras, y las opciones las genera el código de respaldo.
+
+**Resolución.** Sobre una grilla de eventos, temporadas, prendas, talles y presupuestos quedan 906 casos distintos sin conjunto viable (750 por presupuesto, 156 por stock).
+
+| Dónde busca alternativas | Ofrece alguna opción | Ofrece una dentro del presupuesto | Violaciones |
+|---|---|---|---|
+| Solo entre los candidatos (alcance anterior) | 782 (86%) | 81 (9%) | 0 |
+| En todo el catálogo apto (actual) | 801 (88%) | 151 (17%) | 0 |
+
+- 801 casos tienen alguna solución posible (calculada por fuerza bruta, sin contar "otra prenda") y el sistema actual ofrece opciones en los 801.
+- Ampliar la búsqueda casi duplica las opciones que respetan el presupuesto (de 81 a 151).
+- "Violaciones" cuenta opciones con stock, precio, formalidad, temporada o total incorrectos, revisadas aparte de la validación del sistema.
+- El alcance anterior se simula con el código actual restringido a los candidatos; no es el agente anterior.
+
+**Abstención.** En los 105 casos sin solución posible, la respuesta no ofrece opciones y pregunta cómo seguir (105 de 105).
+
+**Ranking semántico vs híbrido.** Usa las 12 consultas etiquetadas a mano de `calibrar_umbral.py`, con el contexto de cada una definido en el script, repetidas por talle, presupuesto y cantidad de prendas. "Elegibles" son los candidatos que el sistema efectivamente ordena (reglas duras, stock y presupuesto).
+
+| Orden (contexto/semántica) | MRR elegibles | Primero relevante | MRR todos los recuperados | Primero relevante |
+|---|---|---|---|---|
+| Semántico | 0.894 | 86% | 0.944 | 92% |
+| Híbrido 0.4/0.6 | 0.913 | 88% | 0.942 | 89% |
+| Híbrido 0.6/0.4 (actual) | 0.913 | 88% | 0.923 | 88% |
+
+Entre los elegibles, el híbrido actual cambia el orden en 38 de 240 listas y mejora levemente el MRR. Sobre todos los recuperados lo empeora: baja productos sin stock o caros que las etiquetas, pensadas para la recuperación, consideran relevantes. Con 12 consultas las diferencias son chicas y no son concluyentes.
+
+**Agente Negociador:** **[COMPLETAR]** requiere Groq (`python -m scripts.evaluar_negociador --agente --n 12`): propuestas que pasan la verificación, casos resueltos solo por el respaldo, respeto del orden acordado y tipos repetidos.
 
 ## 5. Orquestación, interfaz y reproducibilidad (C + frontend)
 LangGraph, estado y persistencia: `docs/specs/06-grafo-agentes.md`. Interfaz React y API: `docs/specs/05-api.md`, `docs/specs/07-frontend.md`. Reproducción: `README.md` (`make start`).
@@ -54,12 +114,14 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 | C1 típico | | | | |
 | C2 dato faltante | | | | |
 | C3 evidencia insuficiente | | | | |
-| C4 restricción incumplida | | | | |
+| C4 restricción incumplida | saco para casamiento de noche en verano, talle XL, máximo $100.000 | `restriccion` de presupuesto, cuánto falta y pregunta | faltan $110.000; ofrece SAC-007 ($210.000) o SAC-009 ($340.000) y pregunta cuál | 5/5 chequeos; juez: evidencia 1, fundamentada 1, acción 5 (ver nota) |
 | C5 otra alternativa | | | | |
 | C6 cambio de preferencia | | | | |
 | C7 fuera de tema | | | | |
 | C8 agotado en todos los talles | | | | |
 | C9 prenda fuera del catálogo | | | | |
+
+Nota sobre C4 (corrida individual del caso): el juez consideró inventados los productos y precios. `juzgar()` (`backend/eval/correr_eval.py`) solo le envía como evidencia los productos de `conjunto`, que está vacío cuando hay una restricción. En MongoDB, SAC-007 cuesta $210.000 y SAC-009 $340.000, ambos con stock en XL.
 
 ### Revisión manual de al menos una evaluación del juez
 **[COMPLETAR]** Caso: … · Puntajes del juez: … · Mi revisión: … · ¿Coincide? … · Por qué: …
@@ -73,8 +135,9 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 - Sin fotos de prendas propias (modelo no multimodal).
 - El Verificador de respuesta valida ids, no montos en texto libre del Recomendador.
 - Las alternativas del Negociador cumplen formalidad y temporada, pero no se filtran por color ni estilo.
+- El puntaje compara color y tela por coincidencia literal: "blanca" o "negros" no coinciden con "blanco" o "negro".
 - Variabilidad del LLM: un mismo caso puede variar entre corridas.
 - Umbral de score calibrado sobre 10 consultas etiquetadas a mano.
 
 ## 8. Archivos usados para validar
-`backend/eval/casos.json` · `backend/eval/rubrica_juez.md` · `backend/eval/correr_eval.py` · `backend/eval/resultados/` · `backend/scripts/calibrar_umbral.py`.
+`backend/eval/casos.json` · `backend/eval/rubrica_juez.md` · `backend/eval/correr_eval.py` · `backend/eval/resultados/` · `backend/scripts/calibrar_umbral.py` · `backend/scripts/evaluar_negociador.py`.
