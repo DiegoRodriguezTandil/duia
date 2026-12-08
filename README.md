@@ -50,7 +50,7 @@ Pestañas **Conjunto** (prendas propias vs catálogo, total, explicación, citas
 ```bash
 make eval        # 10 casos: chequeos automáticos contra MongoDB + LLM juez (gpt-oss-20b)
 ```
-Genera `backend/eval/resultados/resultados.md` y `.json` (entrada, esperado, observado, chequeos, juez). Detalle en [`docs/specs/08-evaluacion.md`](docs/specs/08-evaluacion.md).
+Genera `backend/eval/resultados/resultados.md` y `.json` (entrada, esperado, observado, chequeos, juez). Un caso se aprueba por los chequeos automáticos; el juez es complementario. Tarda unos 10 minutos. Detalle en [`docs/specs/08-evaluacion.md`](docs/specs/08-evaluacion.md).
 
 Otros: `make conexion` (Groq, Mongo, Chroma, embeddings) · `make umbral` (Recall@k, MRR, calibración) · `make seed` (recargar datos) · `make reset` (borrar volúmenes).
 
@@ -112,7 +112,8 @@ Se trabaja en ramas por funcionalidad (p. ej. `propuesta-catalogo-evento`) integ
 - `UMBRAL_SCORE` (0.25) es un valor inicial: calibrar con `make umbral`.
 - Sin perfil de usuario ni filtrado colaborativo (no hay datos de usuarios).
 - Sin carga de fotos de prendas propias (el modelo no es multimodal).
-- El Verificador de respuesta valida ids, no montos escritos en texto libre por el Recomendador.
+- El Verificador de respuesta valida ids y montos escritos con cifras; no detecta montos escritos con palabras ("doscientos mil").
 - Las alternativas del Negociador cumplen formalidad y temporada, pero no se filtran por color ni estilo.
 - Un evento que no encaja en las 9 claves es `otro`: se recomienda sin formalidad mínima y con una advertencia.
-- Una prenda pedida que no es una de las 8 categorías se descarta sin avisar (diseño pendiente: preguntar; ver `docs/specs/02-contrato-datos.md`).
+- Una prenda pedida que no es una de las 8 categorías (p. ej. una cartera) no se busca: el asistente avisa que no está en el catálogo y pregunta qué prenda quiere.
+- Cuota de Groq: con una cuenta gratuita, `make eval` completo consume buena parte de la cuota diaria de `gpt-oss-120b`. Para probar casos sueltos: `docker compose exec backend python -m eval.correr_eval --solo C1_tipico,C4_restriccion_incumplida`.
