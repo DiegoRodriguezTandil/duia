@@ -1,7 +1,5 @@
 # INFORME · TP6 · Asistente de vestuario (Tema 2)
 
-> Borrador. Cada integrante completa su sección. Los apartados marcados **[COMPLETAR]** dependen de correr el sistema con Groq (`make conexion`, `make umbral`, `make eval`).
-
 ## 1. Problema, usuarios y alcance
 Una persona busca un conjunto para una fiesta. El asistente registra evento, prendas propias, talle y presupuesto; recupera fichas y guías de estilo; verifica talle, stock y precio en una base; y recomienda un conjunto verificable o, si no es viable, identifica la restricción y pregunta qué cambio aceptaría. Usuarios: invitados a un evento que compran en la tienda ficticia *Hilván*, y la cátedra (evaluación). Alcance y exclusiones: `docs/specs/00-vision-y-alcance.md`.
 
@@ -218,7 +216,7 @@ En los otros cuatro casos la conclusión fue la misma: el asistente actuó bien 
 - La intención (búsqueda nueva, cambio de preferencia, otra alternativa) la clasifica el LLM: si la clasifica mal, se arrastran datos del pedido anterior o se pierden los del actual. Se mitigó con definiciones explícitas en el prompt y el caso C10.
 - El LLM juez es complementario: un caso se aprueba por los chequeos automáticos contra MongoDB. El juez depende de la evidencia que recibe (ver *Hallazgo concreto*) y se revisó a mano.
 - Cuota de Groq: con cuentas gratuitas, la evaluación completa consume buena parte de la cuota diaria de `gpt-oss-120b`; el único modelo alternativo disponible en la cuenta (`qwen/qwen3.8-27b`) no produjo salida estructurada válida, por lo que no se usó.
-- Umbral de score calibrado sobre 10 consultas etiquetadas a mano.
+- Umbral de score calibrado sobre 12 consultas etiquetadas a mano.
 
 ## 8. Archivos usados para validar
 `backend/eval/casos.json` · `backend/eval/rubrica_juez.md` · `backend/eval/correr_eval.py` · `backend/eval/resultados/` · `backend/scripts/calibrar_umbral.py` · `backend/scripts/evaluar_negociador.py`.

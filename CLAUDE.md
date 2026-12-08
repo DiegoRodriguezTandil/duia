@@ -57,10 +57,10 @@ docs/Enunciado_TP_Grupal_Modulo_6.pdf   enunciado de la cátedra (requisitos de 
 2. **Entre nodos solo viajan datos estructurados.** Lenguaje natural solo en el mensaje del usuario y en la respuesta final.
 3. **Agentes vs pasos LLM.** Agentes (eligen tools y cuándo parar): Estilista y Negociador. Pasos LLM (prompt + salida Pydantic; el código decide qué sigue): Intérprete, Rewrite, criterio blando, Recomendador, Juez.
 4. **Chroma dice qué sirve; Mongo dice qué se puede comprar.** Estilista no recibe talle ni presupuesto.
-5. **Verificador de respuesta:** todo id mencionado debe existir en lo verificado; si no, se usa el texto determinista.
-6. **Precedencia de la información:** lo dicho en la conversación > perfil > usuarios similares. (Perfil y filtrado colaborativo del prototipo quedan fuera del alcance: no hay datos de usuarios.)
+5. **Verificador de respuesta:** todo id mencionado debe existir en lo verificado y todo monto en pesos escrito con cifras ("$282.000", "282 mil") debe salir de MongoDB (precios, total, presupuesto, diferencia); si no, se usa el texto determinista y `ui.respaldo` dice por qué (el Negociador arma sus montos por código; ahí solo se controlan ids).
+6. **Precedencia de la información:** lo dicho en la conversación > perfil > usuarios similares. (Perfil y filtrado colaborativo del prototipo quedan fuera del alcance: no hay datos de usuarios.) Una **búsqueda nueva** (otro evento) arranca de cero salvo el talle; si el turno anterior fue una pregunta del Validador, lo que se responde se suma sin borrar nada (`fusionar`).
 7. **Evidencia insuficiente:** una categoría sin productos relevantes tras 2 reintentos → no recomienda. Si solo falta la guía → responde con advertencia.
-8. **Datos obligatorios** (evento, talle, presupuesto) se piden **todos juntos en una sola pregunta**.
+8. **Datos obligatorios** (evento, talle, presupuesto y qué prendas comprar) se piden **todos juntos en una sola pregunta**; sin prenda no se asume un saco. Si pide algo que no es una de las 8 categorías (cartera, sombrero…), se avisa que no está en el catálogo.
 9. **Orden del Negociador:** otro talle → otro producto en presupuesto → subir presupuesto (diciendo cuánto) → otra prenda; hasta 2 opciones y siempre pregunta.
 10. **No hay tests unitarios** (acuerdo del grupo, fuera de scope). Sí hay evaluación de ≥5 casos (`make eval`) con checks automáticos + LLM juez distinto del modelo del agente y revisión manual de al menos una evaluación.
 11. **Specs siempre al día (SIEMPRE):** todo cambio de código, datos o contrato actualiza `docs/specs/` (y CLAUDE.md/skills si corresponde) **en el mismo cambio**. Si el código y el spec difieren, el spec dice cuál es el estado actual y cuál el diseño acordado pendiente.
@@ -76,11 +76,17 @@ docs/Enunciado_TP_Grupal_Modulo_6.pdf   enunciado de la cátedra (requisitos de 
 - Talles del catálogo: `XS…XL` (contrato), no numéricos como en el prototipo HTML.
 
 ## Pendientes conocidos
-- `UMBRAL_SCORE=0.25` calibrado con `make umbral` sobre embeddings reales (Recall@5 0.91, MRR 0.94): se mantiene; resultados y criterio en `INFORME.md §3` y `docs/specs/03-rag-chroma.md`. Repetir si cambia el catálogo.
-- No se probó contra Groq en el entorno de generación (sin acceso de red): correr `make conexion` y `make eval` primero.
+- **Evaluación:** `make eval` (10 casos) pasa todos los chequeos automáticos; el juez (`gpt-oss-20b`) puntúa bajo C1 (evidencia, fundamentación y acción = 3), C8 (acción = 1) y C9 (fundamentación = 1). Es un juez complementario: ver `INFORME.md §6` y el hallazgo concreto. Los resultados pueden variar entre corridas (LLM).
+- **Cuota de Groq:** una cuenta gratuita consume buena parte de la cuota diaria de `gpt-oss-120b` con `make eval` completo; para casos sueltos: `docker compose exec backend python -m eval.correr_eval --solo C1_tipico`. Cada integrante usa su propia key.
+- **`UMBRAL_SCORE=0.25`** calibrado con `make umbral` (12 consultas, Recall@5 0.91, MRR 0.94): se mantiene, es solo un piso (los scores de relevantes y no relevantes se solapan). Repetir si cambia el catálogo o el modelo de embeddings.
+- **Verificador de montos:** solo detecta montos con cifras; no detecta «doscientos mil» ni afirmaciones cualitativas sobre el precio («es el más barato»).
+- **Intención clasificada por el LLM** (búsqueda nueva / cambio de preferencia / otra alternativa): si se equivoca, se arrastran o se pierden datos del pedido. Mitigado con definiciones en el prompt y el caso C10.
+- **Puntaje de contexto:** color y tela se comparan por coincidencia literal («blanca» no coincide con «blanco»). Las alternativas del Negociador cumplen formalidad y temporada, pero no color ni estilo.
+- **Prendas propias** que no encajan en las 8 categorías se omiten sin avisar (las que se piden *comprar* sí se avisan).
+- **Inconsistencia a resolver:** el prompt del Intérprete manda «fiesta en la playa» a `otro`, pero `data/guias/fiesta_casual.md` tiene una sección de playa (solo se cita si el evento es `fiesta_casual`).
+- **Edición de stock sin autenticación** (`PUT /api/productos/{id}/stock`, pestaña Catálogo): es para escenarios de prueba; no exponer la API fuera de la máquina o poner `PERMITIR_EDITAR_STOCK=0`. `make seed` restablece el stock.
+- El frontend recibe `ui.respaldo` (`types.ts`) pero todavía no lo muestra; solo queda en los logs del backend.
 - El prototipo sugería subir una foto de una prenda; no se implementó (gpt-oss no es multimodal).
-- Categorías: siguen como texto con sinónimos y se descartan en silencio si no existen; falta pasarlas a enum y preguntar (ver `docs/specs/02-contrato-datos.md`).
-- Inconsistencia a resolver: el prompt del Intérprete manda «fiesta en la playa» a `otro`, pero `data/guias/fiesta_casual.md` tiene una sección de playa.
 
 ## Skills del proyecto (`.claude/skills/`)
 `rag-chroma` · `inventario-mongo` · `grafo-langgraph` · `frontend-react` · `datos-catalogo` · `eval-benchmark` · `stack-docker`
