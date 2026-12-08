@@ -119,6 +119,7 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 | C6 cambio de preferencia | | | | |
 | C7 fuera de tema | | | | |
 | C8 agotado en todos los talles | | | | |
+| C9 prenda fuera del catálogo | | | | |
 
 Nota sobre C4 (corrida individual del caso): el juez consideró inventados los productos y precios. `juzgar()` (`backend/eval/correr_eval.py`) solo le envía como evidencia los productos de `conjunto`, que está vacío cuando hay una restricción. En MongoDB, SAC-007 cuesta $210.000 y SAC-009 $340.000, ambos con stock en XL.
 

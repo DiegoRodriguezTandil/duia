@@ -13,7 +13,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
 
 from . import config, inventario, rag, relevancia
-from .contrato import Estado, nombre_evento
+from .contrato import NOMBRE_CATEGORIA, Estado, nombre_evento
 from .estilista import ejecutar_estilista
 from .negociador import ids_aptos, negociar
 from .pasos_llm import fusionar, interpretar, recomendar, verificar_respuesta
@@ -53,13 +53,29 @@ def n_interprete(s: Estado) -> dict:
 
 def n_validador(s: Estado) -> dict:
     prefs = dict(s["preferencias"])
-    faltan = [txt for k, txt in (("evento", "el tipo de evento (si es un casamiento, si es de día o de noche)"), ("talle", "tu talle (XS, S, M, L o XL)"), ("presupuesto", "tu presupuesto máximo")) if not prefs.get(k)]
+    obligatorios = (
+        ("evento", "el tipo de evento (si es un casamiento, si es de día o de noche)"),
+        ("talle", "tu talle (XS, S, M, L o XL)"),
+        ("presupuesto", "tu presupuesto máximo"),
+        # Sin prenda no se inventa una por defecto: se pregunta junto con el resto (regla 8: una sola pregunta).
+        ("prendas_buscadas", f"qué prendas querés comprar ({', '.join(list(NOMBRE_CATEGORIA.values())[:-1])} o {list(NOMBRE_CATEGORIA.values())[-1]})"),
+    )
+    faltan = [txt for k, txt in obligatorios if not prefs.get(k)]
     if faltan:
         lista = faltan[0] if len(faltan) == 1 else ", ".join(faltan[:-1]) + " y " + faltan[-1]
-        return _terminar(prefs, "faltan_datos", f"Para buscarte un conjunto necesito {lista}. ¿Me los contás?", diagnostico={"faltan": faltan})
-    if not prefs.get("prendas_buscadas"):
-        prefs["prendas_buscadas"] = ["saco"]
+        aviso = _aviso_no_disponibles(prefs) if not prefs.get("prendas_buscadas") else ""
+        pregunta = f"{aviso}Para buscarte un conjunto necesito {lista}. ¿Me {'lo' if len(faltan) == 1 else 'los'} contás?"
+        return _terminar(prefs, "faltan_datos", pregunta, diagnostico={"faltan": faltan})
     return {"preferencias": prefs}
+
+
+def _aviso_no_disponibles(prefs: dict) -> str:
+    """'No tenemos cartera en el catálogo. ' si pidió algo que no es una categoría; '' si no."""
+    nd = prefs.get("prendas_no_disponibles") or []
+    if not nd:
+        return ""
+    lista = nd[0] if len(nd) == 1 else ", ".join(nd[:-1]) + " ni " + nd[-1]
+    return f"No tenemos {lista} en el catálogo. "
 
 
 def n_estilista(s: Estado) -> dict:
@@ -80,6 +96,8 @@ def n_relevancia(s: Estado) -> dict:
         q = " ".join(str(p) for p in (nombre_evento(evento), prefs.get("momento"), prefs.get("temporada"), prefs.get("detalles")) if p)
         guias = rag.buscar_guia_estilo(q, evento=evento) + guias
     advertencias = [] if fmin is not None else [f"No tengo una guía de estilo para {nombre_evento(evento)}: la selección se apoya solo en las fichas de producto."]
+    if aviso := _aviso_no_disponibles(prefs):  # pidió algo que no hay y además algo que sí: se busca lo que sí, avisando
+        advertencias.append(aviso + "Busqué solo " + ", ".join(NOMBRE_CATEGORIA[c] for c in prefs["prendas_buscadas"]) + ".")
     out = {}
     for cat in prefs["prendas_buscadas"]:
         b = s["busquedas"][cat]

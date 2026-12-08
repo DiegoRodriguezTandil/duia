@@ -1,4 +1,4 @@
-"""Pasos LLM de C: Intérprete y Recomendador. Prompt + salida estructurada; el código decide qué sigue."""
+"""Pasos LLM: Intérprete y Recomendador. Prompt + salida estructurada; el código decide qué sigue."""
 import json
 import re
 import unicodedata
@@ -7,13 +7,6 @@ from pydantic import BaseModel, Field
 
 from .contrato import CATEGORIAS, EVENTOS, TALLES, Preferencias
 from .llm import invocar_estructurado
-
-SINONIMOS = {
-    "pantalón": "pantalon", "pantalones": "pantalon", "zapato": "zapatos", "calzado": "zapatos",
-    "sacos": "saco", "blazer": "saco", "camisas": "camisa", "vestidos": "vestido", "faldas": "falda",
-    "blusas": "blusa", "corbatas": "corbata", "moño": "corbata",
-}
-
 
 def _sin_tildes(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
@@ -36,9 +29,13 @@ Reglas:
 - momento: "dia" o "noche". temporada: "verano", "invierno", "otoño" o "primavera". Estamos en Argentina
   (hemisferio sur): enero es verano, julio es invierno.
 - talle: uno de {', '.join(TALLES)} (mayúsculas). presupuesto: entero en pesos, sin símbolos ("280 mil" = 280000).
-- prendas_propias: lo que la persona YA tiene (categoria + descripcion). Categorías válidas: {', '.join(CATEGORIAS)}.
-- prendas_buscadas: categorías que quiere COMPRAR. Si no lo dice, inferí 1 o 2 según sus prendas propias
-  (tiene pantalón negro → ["saco", "camisa"]; tiene vestido → ["zapatos"]).
+- Categorías (claves fijas): {', '.join(CATEGORIAS)}. Sinónimos: blazer = saco, calzado = zapatos, moño = corbata.
+- prendas_propias: lo que la persona YA tiene (categoria + descripcion). Si no encaja en ninguna categoría, no la incluyas.
+- prendas_buscadas: categorías que quiere COMPRAR. Si no lo dice pero menciona prendas propias, inferí 1 o 2 que
+  las completen (tiene pantalón negro → ["saco", "camisa"]; tiene vestido → ["zapatos"]). Si no lo dice y no hay
+  prendas propias de donde deducirlo, dejala vacía: el sistema le va a preguntar. Nunca inventes una por defecto.
+- prendas_no_disponibles: lo que pide COMPRAR y no encaja en ninguna categoría (cartera, sombrero, traje de baño...),
+  con el nombre que usó. No lo fuerces a una categoría parecida.
 - detalles: color, tela o estilo pedidos ("verde oscuro", "lino")."""
 
 
@@ -56,18 +53,9 @@ def normalizar(p: Preferencias) -> dict:
         d["temporada"] = d["temporada"].strip().lower()
     if d["presupuesto"] is not None:
         d["presupuesto"] = int(d["presupuesto"]) if d["presupuesto"] > 0 else None
-    cats = []
-    for c in d["prendas_buscadas"]:
-        c = SINONIMOS.get(c.lower(), c.lower())
-        if c in CATEGORIAS and c not in cats:
-            cats.append(c)
-    d["prendas_buscadas"] = cats
-    propias = []
-    for x in d["prendas_propias"]:
-        c = SINONIMOS.get(x["categoria"].lower(), x["categoria"].lower())
-        if c in CATEGORIAS:
-            propias.append({"categoria": c, "descripcion": x["descripcion"]})
-    d["prendas_propias"] = propias
+    # Las categorías ya son claves válidas (Literal en el esquema): solo se quitan repetidos.
+    d["prendas_buscadas"] = list(dict.fromkeys(d["prendas_buscadas"]))
+    d["prendas_no_disponibles"] = [x.strip() for x in d["prendas_no_disponibles"] if x.strip()]
     return d
 
 
@@ -92,6 +80,8 @@ def fusionar(previas: dict, nuevas: dict) -> dict:
         if x not in propias:
             propias.append(x)
     out["prendas_propias"] = propias
+    # No se arrastra entre turnos: es lo que pidió en ESTE mensaje y no hay en el catálogo.
+    out["prendas_no_disponibles"] = nuevas.get("prendas_no_disponibles", [])
     out["intencion"] = nuevas.get("intencion", "nueva_busqueda")
     return out
 
