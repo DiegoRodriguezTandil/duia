@@ -52,6 +52,8 @@ Genera `backend/eval/resultados/resultados.md` y `.json` (entrada, esperado, obs
 
 Otros: `make conexion` (Groq, Mongo, Chroma, embeddings) · `make umbral` (Recall@k, MRR, calibración) · `make seed` (recargar datos) · `make reset` (borrar volúmenes).
 
+Inventario y negociación: `docker compose exec backend python -m scripts.evaluar_negociador` (sin LLM; con `--agente` mide además el Negociador usando Groq).
+
 ## Stack y qué hace cada pieza
 
 | Pieza | Función |

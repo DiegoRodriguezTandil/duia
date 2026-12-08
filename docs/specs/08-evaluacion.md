@@ -26,6 +26,18 @@ Revisar al menos una evaluación del juez a mano (por ejemplo C1 y C4) y registr
 ## Métricas de retrieval (A)
 `make umbral`: Recall@k, MRR y calibración del umbral.
 
+## Métricas de inventario y negociación (B)
+`docker compose exec backend python -m scripts.evaluar_negociador` (sin LLM). Salida: `eval/resultados/negociador.{md,json}`.
+
+| Métrica | Qué mide |
+|---|---|
+| Resolución | casos sin conjunto viable en los que se ofrece una opción (y una dentro del presupuesto), buscando solo en candidatos vs en el catálogo apto; violaciones revisadas aparte |
+| Abstención | sin solución posible (fuerza bruta, sin `otra_prenda`): no ofrece opciones y pregunta |
+| Ranking | MRR y primer resultado relevante, semántico vs híbrido, sobre las etiquetas de `calibrar_umbral.py` |
+| Agente (`--agente --n 12`, usa Groq) | propuestas válidas, casos resueltos solo por el respaldo, respeto del orden, tipos repetidos, latencia. Salida: `negociador_agente.{md,json}` |
+
+Los candidatos salen de recuperación + reglas duras, sin el criterio blando del LLM.
+
 ## Análisis adicional (opcional, "cuando los datos lo permitan")
 - Explicaciones: el desglose de puntajes por candidato (pestaña Ranking).
 - Fairness de cobertura por talle sobre el catálogo (ver `04-inventario-mongo.md`).

@@ -43,7 +43,7 @@ backend/app/             PLANO, un archivo por responsabilidad (no crear subcarp
   rag.py · relevancia.py · estilista.py     (A) Chroma, check relevance 2 capas + rewrite, agente Estilista
   inventario.py · negociador.py             (B) Mongo, armado y puntaje, agente Negociador
   pasos_llm.py · grafo.py · api.py          (C) Intérprete/Recomendador, grafo, FastAPI
-backend/scripts/         cargar_mongo (B) · indexar_chroma (A) · seed · probar_conexion · calibrar_umbral
+backend/scripts/         cargar_mongo (B) · indexar_chroma (A) · seed · probar_conexion · calibrar_umbral · evaluar_negociador (B)
 backend/eval/            casos.json · rubrica_juez.md · correr_eval.py
 frontend/src/            App, api.ts, types.ts, components/{Chat,Context,Outfit,Ranking}
 docs/specs/              especificaciones (leer antes de cambiar comportamiento)
