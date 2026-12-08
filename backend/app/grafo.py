@@ -16,7 +16,7 @@ from . import config, inventario, rag, relevancia
 from .contrato import NOMBRE_CATEGORIA, Estado, nombre_evento
 from .estilista import ejecutar_estilista
 from .negociador import ids_aptos, negociar
-from .pasos_llm import fusionar, interpretar, recomendar, verificar_respuesta
+from .pasos_llm import fusionar, interpretar, montos_en_texto, recomendar, verificar_respuesta
 
 log = logging.getLogger("hilvan")
 
@@ -33,7 +33,7 @@ def _contexto(prefs: dict) -> dict:
 
 def _terminar(prefs: dict, estado: str, respuesta: str, **extra) -> dict:
     ui = {"estado": estado, "contexto": _contexto(prefs), "conjunto": [], "total": None, "explicacion": None,
-          "citas": [], "ranking": {}, "diagnostico": None, "sugerencias": [], "advertencias": [], **extra}
+          "citas": [], "ranking": {}, "diagnostico": None, "sugerencias": [], "advertencias": [], "respaldo": None, **extra}
     return {"respuesta": respuesta, "ui": ui, "mensajes": [AIMessage(content=respuesta)]}
 
 
@@ -189,22 +189,29 @@ def n_recomendador(s: Estado) -> dict:
         "total": mejor["total"], "presupuesto": prefs["presupuesto"], "nota_alternativa": nota,
         "guias": [{"fuente": g["fuente"], "seccion": g["seccion"], "texto": g["texto"]} for g in s["guias_citadas"][:3]],
     }
-    explicacion, citas = None, []
+    # Montos que el LLM puede nombrar: todos salen de MongoDB o de la nota que recibió.
+    montos_validos = {i["precio"] for i in items} | {mejor["total"], prefs["presupuesto"], prefs["presupuesto"] - mejor["total"]}
+    montos_validos |= montos_en_texto(nota)
+    explicacion, citas, respaldo = None, [], None
     try:
         rec = recomendar(contexto)
-        ok, _ = verificar_respuesta(rec.explicacion, set(ver))
+        ok, problemas = verificar_respuesta(rec.explicacion, set(ver), montos_validos)
         if ok:
             explicacion, citas = rec.explicacion, rec.guias_usadas
-    except Exception:
-        pass
-    if explicacion is None:  # verificador de respuesta: sin ids inventados o sin LLM → texto determinista
+        else:
+            respaldo = "el verificador rechazó el texto del LLM: " + ", ".join(sorted(problemas))
+    except Exception as e:  # falla del LLM (red, cuota, salida inválida): se registra y se usa el texto determinista
+        log.exception("Recomendador: se usa el texto determinista")
+        respaldo = f"falló el LLM: {type(e).__name__}"
+    if explicacion is None:  # verificador de respuesta: ids o montos no verificados, o sin LLM → texto determinista
+        log.warning("Recomendador: texto de respaldo (%s)", respaldo)
         explicacion = "Te propongo este conjunto, con talle, stock y precio verificados en el catálogo. " + nota
     resto = prefs["presupuesto"] - mejor["total"]
     texto = f"{explicacion}\n\nTotal del catálogo: {money(mejor['total'])} (te quedan {money(resto)} de tu presupuesto)."
     out = _terminar(prefs, "recomendacion", texto, conjunto=items + [{"origen": "propia", **p} for p in prefs["prendas_propias"]],
                    total=mejor["total"], explicacion=explicacion, citas=[dict(zip(("fuente", "seccion"), c.split("#", 1))) for c in citas],
                    ranking=s["ranking"], sugerencias=["Otra alternativa", "Cambiar el presupuesto", "Prefiero otro color"],
-                   advertencias=b["_meta"]["advertencias"])
+                   advertencias=b["_meta"]["advertencias"], respaldo=respaldo)
     out["ids_mostrados"] = list(dict.fromkeys(s.get("ids_mostrados", []) + mejor["items"]))  # para "otra alternativa"
     out["conjunto"] = mejor["items"]  # campo de estado: ids elegidos (el detalle va en out["ui"]["conjunto"])
     return out
@@ -221,21 +228,25 @@ def _fallback_negociacion(diag: dict, prefs: dict) -> str:
 def n_negociador(s: Estado) -> dict:
     prefs, ver, b, diag = s["preferencias"], s["verificados"], s["busquedas"], s["diagnostico"]
     candidatos = sorted({c["id"] for cat in prefs["prendas_buscadas"] for c in b[cat]["resultados"]})
-    texto, ids_ofrecidos = None, set()
+    texto, ids_ofrecidos, respaldo = None, set(), None
     try:
         aptos = ids_aptos(b["_meta"]["formalidad_min"], prefs.get("temporada"))
         texto, ids_ofrecidos = negociar(prefs, diag, candidatos, aptos)
-    except Exception:
+    except Exception as e:
         log.exception("Negociador: se usa el texto determinista")
-    ok, _ = verificar_respuesta(texto or "", set(ver) | ids_ofrecidos)
+        respaldo = f"falló el Negociador: {type(e).__name__}"
+    # Los montos del Negociador los escribe el código (negociador.redactar) a partir de Mongo: acá se controlan solo los ids.
+    ok, problemas = verificar_respuesta(texto or "", set(ver) | ids_ofrecidos)
     if not texto or not ok:  # verificador de respuesta: nada de ids inventados
+        respaldo = respaldo or ("el verificador rechazó el texto: " + ", ".join(sorted(problemas)) if problemas else "el Negociador no devolvió texto")
         texto = _fallback_negociacion(diag, prefs)
     if diag["restriccion"] == "presupuesto":
         sug = [f"Subir el presupuesto a {money(diag['minimo'])}", "Cambiar de prenda", "Mostrar opciones más económicas"]
     else:
         talles = sorted({t for o in diag.get("otros_talles", []) for t in o["talles_con_stock"]})
         sug = [f"Probar talle {t}" for t in talles[:2]] + ["Cambiar de prenda"]
-    return _terminar(prefs, "restriccion", texto, diagnostico=diag, ranking=s["ranking"], sugerencias=sug, advertencias=b["_meta"]["advertencias"])
+    return _terminar(prefs, "restriccion", texto, diagnostico=diag, ranking=s["ranking"], sugerencias=sug,
+                     advertencias=b["_meta"]["advertencias"], respaldo=respaldo)
 
 
 # ----------------------------------------------------------------------------- armado

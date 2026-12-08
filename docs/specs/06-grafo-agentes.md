@@ -23,7 +23,7 @@ Intenciones: `pedir_alternativa` conserva `ids_mostrados` (se excluyen en la bú
 `MongoDBSaver(client, db, "conversaciones", "conversaciones_writes")`; `thread_id = session_id`. El estado se guarda en cada turno, de modo que "otra alternativa" o un cambio de preferencia conservan evento, talle, presupuesto y prendas propias. Una búsqueda nueva (otro evento) arranca de cero salvo el talle (ver *Fusión* en `02-contrato-datos.md`).
 
 ## Verificador de respuesta
-`verificar_respuesta(texto, ids_validos)`: todo id `ABC-123` mencionado debe estar en lo verificado o entre las opciones que ofrece el Negociador. Si no → texto determinista. En el Negociador los montos los escribe el código a partir de Mongo (ver `04-inventario-mongo.md`). **Limitación:** no valida montos en el texto libre del Recomendador.
+`verificar_respuesta(texto, ids_validos, montos_validos=None)`: todo id `ABC-123` mencionado debe estar en lo verificado o entre las opciones que ofrece el Negociador, y en el Recomendador todo monto en pesos (`$282.000`, `282 mil`, `$282k`, `282.000 pesos`) debe ser un precio verificado, el total, el presupuesto, lo que sobra o un monto de la nota que recibió el LLM. Si no → texto determinista. En el Negociador los montos los escribe el código a partir de Mongo (ver `04-inventario-mongo.md`), así que ahí solo se controlan ids. Cada vez que se usa el texto determinista (falla del LLM o rechazo del verificador) se registra en el log y el motivo va en `ui.respaldo`; el chequeo `sin_respaldo` de la evaluación lo marca como falla.
 
 ## Prompts
 En el código (`pasos_llm.py`, `relevancia.py`, `estilista.py`, `negociador.py`), en español rioplatense. Reglas comunes: no inventar productos, precios ni stock; citar solo guías recuperadas.

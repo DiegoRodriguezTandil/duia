@@ -28,6 +28,7 @@ Errores: `503` con `detail` si falla el turno (Groq caído, Mongo caído…); `4
   ],
   "total": 253400,                 // suma de prendas del catálogo; null si no hay recomendación
   "explicacion": "…",              // del Recomendador (verificado)
+  "respaldo": null,                 // o el motivo por el que se usó el texto determinista ("falló el LLM: RateLimitError", "el verificador rechazó…: monto no verificado $150.000")
   "citas": [ {"fuente":"casamiento_noche","seccion":"Colores y combinaciones"} ],
   "ranking": { "saco": [ {"id","nombre","semantica","contexto","hibrido","viable","motivo","pos_semantica","pos_hibrido"} ] },
   "diagnostico": { "restriccion":"presupuesto|stock|evidencia|sin_candidatos", "falta":24000, "detalle":"…", "faltan":[…] } ,

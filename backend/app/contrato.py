@@ -89,23 +89,73 @@ class Estado(TypedDict, total=False):
     ui: dict               # payload estructurado para el frontend (ver docs/specs/05-api.md)
 
 
-# --- Lo que A le entrega a C (rag.py) ---
-def buscar_productos(query: str, categoria: str, excluir_ids: list[str]) -> list[dict]:
-    """-> [{"id", "score", "texto", "categoria", "formalidad", "color"}]"""
+# =============================================================================================================
+# Firmas entre partes. Son DOCUMENTACIÓN: el grafo importa las funciones reales de cada módulo, no estas.
+# Verificadas contra el código y los datos reales (C10). Si una cambia, se actualiza acá y en
+# docs/specs/02-contrato-datos.md, y se avisa al grupo.
+# =============================================================================================================
+
+# --- Lo que A le entrega a C ---------------------------------------------------------------------------------
+# rag.py (Chroma). Nunca devuelve precio, stock ni talle: no están indexados.
+def buscar_productos(query: str, categoria: str, excluir_ids: list[str] | None = None) -> list[dict]:
+    """-> [{"id", "nombre", "score", "texto", "categoria", "formalidad", "color", "color_hex", "material",
+            "temporada", "ocasiones"}]   score = 1 - distancia coseno"""
     raise NotImplementedError
 
 
-def buscar_guia_estilo(query: str) -> list[dict]:
-    """-> [{"fuente", "seccion", "texto", "score", "formalidad_min"}]"""
+def buscar_guia_estilo(query: str, evento: str | None = None) -> list[dict]:
+    """-> [{"fuente", "seccion", "texto", "score", "formalidad_min", "evento"}]
+    Con `evento`, busca solo dentro de la guía de esa clave (filtro exacto)."""
     raise NotImplementedError
 
 
-# --- Lo que B le entrega a C (inventario.py) ---
+# relevancia.py
+def formalidad_minima(evento: str | None) -> int | None:
+    """Formalidad mínima que declara la guía de la clave de evento. None si no hay guía (p. ej. "otro")."""
+    raise NotImplementedError
+
+
+def evaluar_categoria(categoria: str, query: str, prefs: dict, formalidad_min: int | None, guias: list[dict],
+                      excluir_ids: list[str], candidatos_iniciales: list[dict] | None = None) -> dict:
+    """Check Relevance (reglas duras + criterio blando) con Rewrite (hasta MAX_REINTENTOS).
+    -> {"query", "resultados": [producto], "motivo", "intentos", "descartados": [{"id", "motivo"}], "todos": [producto]}
+    resultados == [] => evidencia insuficiente para esa categoría."""
+    raise NotImplementedError
+
+
+# estilista.py (agente)
+def ejecutar_estilista(prefs: dict, buscar: list[str], excluir_ids: list[str]) -> dict:
+    """No recibe talle ni presupuesto (los usa solo B).
+    -> {"guias": [guia], "candidatos": {categoria: {"query", "resultados": [producto]}}}"""
+    raise NotImplementedError
+
+
+# --- Lo que B le entrega a C ---------------------------------------------------------------------------------
+# inventario.py (MongoDB). Única fuente de precio y stock.
 def verificar_inventario(ids: list[str], talle: str) -> dict[str, dict]:
-    """-> {id: {"nombre", "categoria", "precio", "stock_talle", "talles_con_stock"}}"""
+    """-> {id: {"nombre", "categoria", "precio", "stock_talle", "talles_con_stock"}}
+    Los ids que no existen en Mongo se omiten."""
     raise NotImplementedError
 
 
 def armar_conjuntos(verificados: dict, presupuesto: int, prendas_buscadas: list[str]) -> dict:
-    """-> {"viable": bool, "conjuntos": [...], "diagnostico": {"restriccion", "falta", ...}}"""
+    """-> {"viable": bool,
+           "conjuntos": [{"items": [id], "total", "puntaje"}],        # hasta 3, si es viable
+           "diagnostico": {"restriccion", "categoria", "detalle", "falta", ...}}   # si no es viable
+    Según `restriccion`:
+      "presupuesto"   + "minimo" (lo que cuesta lo más barato), "mas_baratos"
+      "stock"         + "otros_talles": [{"id", "nombre", "precio", "talles_con_stock"}]
+      "sin_candidatos"  (sin claves extra)"""
+    raise NotImplementedError
+
+
+# negociador.py (agente)
+def ids_aptos(formalidad_min: int | None, temporada: str | None) -> list[str]:
+    """Ids del catálogo aptos por formalidad y temporada: el universo donde el Negociador busca alternativas."""
+    raise NotImplementedError
+
+
+def negociar(prefs: dict, diagnostico: dict, ids_candidatos: list[str], aptos: list[str]) -> tuple[str, set[str]]:
+    """-> (texto para la persona, ids ofrecidos). El agente propone ids y talles; el código los verifica en Mongo
+    y redacta el texto (montos incluidos). Hasta 2 opciones y siempre termina en pregunta."""
     raise NotImplementedError

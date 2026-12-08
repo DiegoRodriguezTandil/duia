@@ -48,6 +48,7 @@ backend/scripts/         cargar_mongo (B) · indexar_chroma (A) · seed · proba
 backend/eval/            casos.json · rubrica_juez.md · correr_eval.py
 frontend/src/            App, api.ts, types.ts, format.ts, components/{Chat,Context,Outfit,Ranking,Catalogo,Swatch}
 docs/specs/              especificaciones (leer antes de cambiar comportamiento)
+docs/Enunciado_TP_Grupal_Modulo_6.pdf   enunciado de la cátedra (requisitos de la entrega)
 .claude/skills/          procedimientos para tareas recurrentes
 ```
 

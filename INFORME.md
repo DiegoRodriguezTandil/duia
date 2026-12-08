@@ -27,7 +27,7 @@ flowchart TD
 | LangGraph | flujo con bifurcaciones, estado entre turnos y checkpointer | cadena lineal de LangChain: no maneja bien reintentos ni salidas múltiples |
 | LangChain | `ChatGroq`, `@tool`, `with_structured_output` | llamadas HTTP directas |
 | DeepAgents | **no se usa** | el flujo es corto y conocido; un agente general agregaría costo y variabilidad |
-| FastAPI | interfaz de prueba con `/docs` | Streamlit (acordado inicialmente): se eligió API + React por el frontend a medida |
+| FastAPI + React | API con documentación interactiva (`/docs`) y web con chat, conjunto, ranking y catálogo | Streamlit (acordado inicialmente): ver sección 5 |
 
 ## 3. RAG y corpus (A)
 - Corpus: 80 fichas de producto (catálogo de Martin) y 9 guías (33 chunks). Datos sintéticos. Detalle en `docs/specs/03-rag-chroma.md`.
@@ -103,6 +103,21 @@ Entre los elegibles, el híbrido actual cambia el orden en 38 de 240 listas y me
 ## 5. Orquestación, interfaz y reproducibilidad (C + frontend)
 LangGraph, estado y persistencia: `docs/specs/06-grafo-agentes.md`. Interfaz React y API: `docs/specs/05-api.md`, `docs/specs/07-frontend.md`. Reproducción: `README.md` (`make start`).
 
+### Interfaz: por qué React + FastAPI y no Streamlit
+El acuerdo inicial del grupo preveía una app de Streamlit como acceso para la cátedra. La cambiamos por una **API en FastAPI con documentación interactiva** (`/docs`, Swagger), que es una de las opciones que da el enunciado (*"una interfaz en Streamlit, una API con documentación interactiva o un script con entradas preparadas"*, sección *Acceso para la cátedra*), más una **web en React** que consume esa misma API. Hay dos formas de probar el sistema:
+
+| Acceso | URL | Para qué |
+|---|---|---|
+| API + documentación interactiva | <http://localhost:8000/docs> (también <http://localhost:3000/docs>) | probar `POST /api/chat` y el resto de los endpoints sin interfaz gráfica |
+| Web | <http://localhost:3000> | conversar con el asistente y ver el conjunto, el ranking y el catálogo |
+
+Motivos:
+1. **La extensión necesita pantallas que no son un chat.** La pestaña *Ranking* compara, por categoría, el orden semántico de Chroma con el puntaje híbrido (contexto + semántica) y muestra por qué cada producto es viable o no. La pestaña *Catálogo* muestra el stock por talle y permite editarlo y verificar un conjunto contra MongoDB (*Probador*), lo que sirve para reproducir a mano los casos de restricción (agotado, fuera de presupuesto).
+2. **Una sola puerta de entrada.** La web y la cátedra usan los mismos endpoints. El principio del proyecto llega hasta la interfaz: el frontend no calcula precios ni stock, solo muestra lo que devuelve la API, que sale de MongoDB.
+3. **Reproducible con un comando.** Todo (MongoDB, Chroma, carga de datos, API y web) corre en Docker Compose con `make start`. Para probarlo solo hacen falta Docker y una key de Groq: no hay que instalar Python ni Node, ni crear una base en Atlas.
+
+Costo de la decisión: más código que una app de Streamlit (TypeScript, nginx y un servicio más) y un contrato que hay que mantener en dos lugares (`docs/specs/05-api.md` y `frontend/src/types.ts`). Lo resolvimos con una regla del proyecto: si cambia el payload de `/api/chat`, se actualizan los dos en el mismo cambio.
+
 ## 6. Evaluación
 Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del agente: `openai/gpt-oss-120b`; modelo juez: `openai/gpt-oss-20b`; rúbrica: `backend/eval/rubrica_juez.md`.
 
@@ -134,7 +149,7 @@ Nota sobre C4 (corrida individual del caso): el juez consideró inventados los p
 - Datos sintéticos y catálogo chico (80 productos); los resultados no generalizan a un catálogo real.
 - Sin perfil de usuario ni filtrado colaborativo (sin datos de usuarios).
 - Sin fotos de prendas propias (modelo no multimodal).
-- El Verificador de respuesta valida ids, no montos en texto libre del Recomendador.
+- El Verificador de respuesta valida ids y montos en pesos escritos con cifras ("$282.000", "282 mil"); no detecta montos escritos con palabras ("doscientos mil") ni afirmaciones cualitativas sobre el precio ("es el más barato").
 - Las alternativas del Negociador cumplen formalidad y temporada, pero no se filtran por color ni estilo.
 - El puntaje compara color y tela por coincidencia literal: "blanca" o "negros" no coinciden con "blanco" o "negro".
 - Variabilidad del LLM: un mismo caso puede variar entre corridas.

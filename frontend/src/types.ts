@@ -61,6 +61,7 @@ export interface ChatResponse {
   conjunto: Item[]
   total: number | null
   explicacion: string | null
+  respaldo?: string | null // motivo por el que se usó el texto determinista (null: texto del LLM verificado)
   citas: { fuente: string; seccion: string }[]
   ranking: Record<string, FilaRanking[]>
   diagnostico: Diagnostico | null
