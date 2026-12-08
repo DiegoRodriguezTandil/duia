@@ -4,7 +4,7 @@ Validación en dos capas:
   1. Verificaciones automáticas (talle, stock, presupuesto, ids, estado...) contra MongoDB.
   2. LLM-as-a-judge (JUDGE_MODEL, distinto del modelo del agente) con la rúbrica de eval/rubrica_juez.md.
 
-Uso: python -m eval.correr_eval [--solo C1_tipico] [--sin-juez]
+Uso: python -m eval.correr_eval [--solo C1_tipico[,C2_dato_faltante...]] [--sin-juez]
 """
 import argparse
 import json
@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
-from app import config, inventario
+from app import config, inventario, rag
 from app.grafo import conversar, grafo
 from app.llm import invocar_estructurado
 from app.pasos_llm import ids_en_texto
@@ -97,17 +97,54 @@ def chequear(nombre: str, turnos: list[dict]) -> tuple[bool, str]:
 
 
 # ----------------------------------------------------------------------------- juez
+CAMPOS_PRODUCTO = ("nombre", "categoria", "precio", "stock_talle", "talles_con_stock", "color", "material", "formalidad", "temporada")
+
+
+def _ficha(ids: list[str]) -> dict:
+    """Producto completo para el juez: ficha de Chroma (color, material, formalidad, temporada) + precio/stock de Mongo."""
+    if not ids:
+        return {}
+    res = rag.coleccion("productos").get(ids=ids, include=["metadatas"])
+    fichas = dict(zip(res["ids"], res["metadatas"]))
+    out = {}
+    for i in ids:
+        m = inventario.consultar_producto(i) or {}
+        out[i] = {**{k: fichas.get(i, {}).get(k) for k in ("color", "material", "formalidad", "temporada")},
+                  "nombre": m.get("nombre"), "categoria": m.get("categoria"), "precio": m.get("precio"), "stock_por_talle": m.get("stock")}
+    return out
+
+
+def _evidencia(st: dict) -> dict:
+    """Lo que el agente tuvo a la vista en el turno: el texto de las guías que pudo citar, los productos que
+    consideró (ficha de Chroma + precio/stock de Mongo), lo que descartó en cada prenda y por qué, y los productos
+    que ofreció el Negociador fuera de esos candidatos."""
+    productos = {i: {k: v.get(k) for k in CAMPOS_PRODUCTO} for i, v in (st.get("verificados") or {}).items()}
+    ofrecidos = sorted(ids_en_texto(st.get("respuesta", "")) - set(productos))
+    busquedas = {cat: {"query": b.get("query"), "relevantes": [c["id"] for c in b.get("resultados", [])],
+                       "descartados": b.get("descartados", []), "motivo": b.get("motivo"), "intentos": b.get("intentos")}
+                 for cat, b in (st.get("busquedas") or {}).items() if cat != "_meta" and "resultados" in b}
+    return {
+        "guias": [{"fuente": g["fuente"], "seccion": g["seccion"], "texto": g["texto"]} for g in st.get("guias_citadas") or []],
+        "busquedas": busquedas,
+        "productos": productos,
+        "productos_ofrecidos_por_el_negociador": _ficha(ofrecidos),
+    }
+
+
 def juzgar(caso: dict, turnos: list[dict]) -> dict:
     sistema = (AQUI / "rubrica_juez.md").read_text(encoding="utf-8")
     ultimo = turnos[-1]
-    ids = {i["id"] for i in ultimo["ui"].get("conjunto", []) if i.get("origen") == "catalogo"}
-    verificados = [inventario.consultar_producto(i) for i in sorted(ids)]
     usuario = json.dumps(
         {
-            "conversacion": caso["turnos"], "esperado": caso["esperado"],
+            # Todos los turnos (no solo el último): para juzgar "otra alternativa" o un cambio de preferencia hace falta
+            # saber qué se mostró antes.
+            "conversacion": [{"usuario": t["usuario"], "asistente": t["respuesta"],
+                              "ids_recomendados": [i["id"] for i in t["ui"].get("conjunto", []) if i.get("origen") == "catalogo"]}
+                             for t in turnos],
+            "esperado": caso["esperado"],
             "observado": {"estado": ultimo["ui"]["estado"], "respuesta": ultimo["respuesta"], "conjunto": ultimo["ui"].get("conjunto"),
                           "citas": ultimo["ui"].get("citas"), "diagnostico": ultimo["ui"].get("diagnostico")},
-            "evidencia": {"productos_en_base": verificados, "contexto": ultimo["ui"].get("contexto")},
+            "evidencia": {**ultimo["evidencia"], "contexto": ultimo["ui"].get("contexto")},
         },
         ensure_ascii=False,
     )
@@ -120,7 +157,7 @@ def correr(caso: dict, con_juez: bool) -> dict:
     try:
         for texto in caso["turnos"]:
             st = conversar(sid, texto)
-            turnos.append({"usuario": texto, "respuesta": st["respuesta"], "ui": st["ui"]})
+            turnos.append({"usuario": texto, "respuesta": st["respuesta"], "ui": st["ui"], "evidencia": _evidencia(st)})
     except Exception as e:
         return {"id": caso["id"], "nombre": caso["nombre"], "error": f"{type(e).__name__}: {e}", "aprobado": False}
 
@@ -176,7 +213,7 @@ def main():
     a = ap.parse_args()
     casos = json.loads((AQUI / "casos.json").read_text(encoding="utf-8"))
     if a.solo:
-        casos = [c for c in casos if c["id"] == a.solo]
+        casos = [c for c in casos if c["id"] in a.solo.split(",")]  # uno o varios, separados por coma
     grafo()  # inicializa el checkpointer una vez
     resultados = []
     for c in casos:
