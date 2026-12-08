@@ -37,6 +37,7 @@ flowchart TD
 ## 4. Datos y persistencia NoSQL (B)
 - `data/productos.json` → Chroma (descripción/metadata) y MongoDB (precio/stock), mismo id.
 - Operaciones que resuelve MongoDB: verificar stock y precio por id y talle; buscar alternativas con stock en el talle y bajo un tope de precio; guardar y recuperar el estado de la conversación (checkpointer). Detalle en `docs/specs/04-inventario-mongo.md`.
+- Cómo se verificó: (1) Chroma y MongoDB tienen los mismos 80 ids y la metadata de Chroma no contiene precio, stock ni talle (consulta directa a las dos bases); (2) en la evaluación, el chequeo `precio_stock_mongo` compara cada producto recomendado con MongoDB (precio y stock en el talle) y `dentro_presupuesto` el total; (3) la persistencia del estado se comprueba con los casos de dos turnos (C5 *otra alternativa* y C6 *cambio de preferencia*, chequeo `conserva_contexto`) y C10 (*búsqueda nueva*, chequeo `no_arrastra`).
 - Negociador: cuando no hay conjunto viable busca en todo el catálogo apto por formalidad y temporada. El agente propone solo ids y talles; el código verifica stock y presupuesto en MongoDB, calcula los totales y redacta la respuesta.
 
 ### Puntaje de compatibilidad (extensión)
@@ -103,6 +104,13 @@ Entre los elegibles, el híbrido actual cambia el orden en 38 de 240 listas y me
 ## 5. Orquestación, interfaz y reproducibilidad (C + frontend)
 LangGraph, estado y persistencia: `docs/specs/06-grafo-agentes.md`. Interfaz React y API: `docs/specs/05-api.md`, `docs/specs/07-frontend.md`. Reproducción: `README.md` (`make start`).
 
+### Orquestación (C)
+- **Grafo.** Workflow en LangGraph con 8 nodos y 4 bifurcaciones condicionales, todas decididas por código: (1) y (2) cortan el turno si el Intérprete o el Validador ya produjeron una respuesta (fuera de tema o datos faltantes); (3) continúa al inventario solo si todas las prendas buscadas tienen evidencia relevante, y si no, no recomienda; (4) si MongoDB puede armar un conjunto con stock y dentro del presupuesto va al Recomendador, y si no, al Negociador. El reintento con Rewrite (hasta 2 por prenda) ocurre dentro del nodo de relevancia, y el Verificador de respuesta se aplica dentro de los dos nodos que generan texto.
+- **Validador.** Exige evento, talle, presupuesto y al menos una prenda a comprar, y pide lo que falte en una sola pregunta. La categoría es una clave fija del esquema del Intérprete, igual que el evento: lo que la persona pide y no existe en el catálogo no se descarta ni se reemplaza por otra prenda, sino que se le informa y se le pregunta. Si menciona prendas propias pero no qué busca, el Intérprete infiere qué las complementa (decisión subjetiva, del LLM); si no hay de dónde inferirlo, se pregunta.
+- **Memoria entre turnos.** El estado de cada conversación se guarda en MongoDB con el checkpointer de LangGraph (un `thread_id` por sesión). Las preferencias se fusionan turno a turno: lo nuevo pisa lo anterior y lo no mencionado se conserva. Una búsqueda nueva (otro evento) arranca de cero salvo el talle, que es un dato de la persona y no del pedido: así no se arrastran color, horario ni prendas propias de un pedido anterior. La intención la clasifica el Intérprete (LLM); el código decide qué se borra. Si el turno anterior fue una pregunta del sistema, el mensaje se toma como respuesta y no se borra nada, salvo que cambie el evento.
+- **Recomendador y Verificador de respuesta.** El Recomendador (LLM) solo explica un conjunto que ya eligió y verificó el código. Antes de mostrar su texto, el Verificador de respuesta (código) controla que todo id mencionado esté verificado y que todo monto en pesos sea un precio, el total, el presupuesto o el resto calculados a partir de MongoDB. Si algo no coincide, o si el LLM falla, se usa un texto determinista; la falla queda registrada y el motivo viaja en la respuesta (`respaldo`), así la evaluación no cuenta una respuesta de respaldo como aprobada.
+- **Integración.** Las tres partes se comunican por funciones con entradas y salidas estructuradas, declaradas en `backend/app/contrato.py` y `docs/specs/02-contrato-datos.md`. Se verificó con los datos reales que A (Chroma) y B (MongoDB) devuelven las claves que consume el grafo en todos los caminos, incluidos los cuatro diagnósticos de inventario.
+
 ### Interfaz: por qué React + FastAPI y no Streamlit
 El acuerdo inicial del grupo preveía una app de Streamlit como acceso para la cátedra. La cambiamos por una **API en FastAPI con documentación interactiva** (`/docs`, Swagger), que es una de las opciones que da el enunciado (*"una interfaz en Streamlit, una API con documentación interactiva o un script con entradas preparadas"*, sección *Acceso para la cátedra*), más una **web en React** que consume esa misma API. Hay dos formas de probar el sistema:
 
@@ -168,6 +176,9 @@ En los otros cuatro casos la conclusión fue la misma: el asistente actuó bien 
 - Las alternativas del Negociador cumplen formalidad y temporada, pero no se filtran por color ni estilo.
 - El puntaje compara color y tela por coincidencia literal: "blanca" o "negros" no coinciden con "blanco" o "negro".
 - Variabilidad del LLM: un mismo caso puede variar entre corridas.
+- La intención (búsqueda nueva, cambio de preferencia, otra alternativa) la clasifica el LLM: si la clasifica mal, se arrastran datos del pedido anterior o se pierden los del actual. Se mitigó con definiciones explícitas en el prompt y el caso C10.
+- El LLM juez es complementario: un caso se aprueba por los chequeos automáticos contra MongoDB. El juez depende de la evidencia que recibe (ver *Hallazgo concreto*) y se revisó a mano.
+- Cuota de Groq: con cuentas gratuitas, la evaluación completa consume buena parte de la cuota diaria de `gpt-oss-120b`; el único modelo alternativo disponible en la cuenta (`qwen/qwen3.8-27b`) no produjo salida estructurada válida, por lo que no se usó.
 - Umbral de score calibrado sobre 10 consultas etiquetadas a mano.
 
 ## 8. Archivos usados para validar
