@@ -1,0 +1,491 @@
+{
+  "resolucion": {
+    "escenarios": 906,
+    "por_restriccion": {
+      "presupuesto": 750,
+      "stock": 156
+    },
+    "con_solucion": 801,
+    "sin_solucion": 105,
+    "alcances": {
+      "solo candidatos (anterior)": {
+        "con_opcion": 782,
+        "dentro_presupuesto": 81,
+        "violaciones": 0
+      },
+      "catálogo apto (actual)": {
+        "con_opcion": 801,
+        "dentro_presupuesto": 151,
+        "violaciones": 0
+      }
+    },
+    "abstencion_correcta": 105
+  },
+  "ranking": {
+    "recuperados": {
+      "listas": 360,
+      "ordenes": {
+        "semántico": {
+          "mrr": 0.944,
+          "top1": 0.917,
+          "cambian": 0
+        },
+        "híbrido 0.4/0.6": {
+          "mrr": 0.942,
+          "top1": 0.894,
+          "cambian": 341
+        },
+        "híbrido 0.6/0.4 (actual)": {
+          "mrr": 0.923,
+          "top1": 0.875,
+          "cambian": 347
+        }
+      }
+    },
+    "elegibles": {
+      "listas": 240,
+      "ordenes": {
+        "semántico": {
+          "mrr": 0.894,
+          "top1": 0.858,
+          "cambian": 0
+        },
+        "híbrido 0.4/0.6": {
+          "mrr": 0.913,
+          "top1": 0.879,
+          "cambian": 32
+        },
+        "híbrido 0.6/0.4 (actual)": {
+          "mrr": 0.913,
+          "top1": 0.879,
+          "cambian": 38
+        }
+      }
+    }
+  },
+  "agente": {
+    "escenarios": 12,
+    "propuestas": 17,
+    "propuestas_validas": 14,
+    "uso_respaldo": 2,
+    "fallos": 1,
+    "respeta_orden": "9/9",
+    "tipo_repetido": 1,
+    "violaciones": 0,
+    "segundos_promedio": 15.9,
+    "detalle": [
+      {
+        "escenario": {
+          "evento": "casamiento_dia",
+          "temporada": "invierno",
+          "categorias": [
+            "blusa"
+          ],
+          "talle": "XS",
+          "presupuesto": 60000
+        },
+        "propuestas": 0,
+        "propuestas_validas": 0,
+        "uso_respaldo": true,
+        "fallo": true,
+        "segundos": 6.9,
+        "respeta_orden": null,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": []
+      },
+      {
+        "escenario": {
+          "evento": "casamiento_dia",
+          "temporada": "verano",
+          "categorias": [
+            "pantalon"
+          ],
+          "talle": "XS",
+          "presupuesto": 60000
+        },
+        "propuestas": 2,
+        "propuestas_validas": 2,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 1.8,
+        "respeta_orden": true,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "otro_talle",
+            [
+              [
+                "PAN-003",
+                "S"
+              ]
+            ],
+            54000
+          ],
+          [
+            "subir_presupuesto",
+            [
+              [
+                "PAN-006",
+                "XS"
+              ]
+            ],
+            72000
+          ]
+        ]
+      },
+      {
+        "escenario": {
+          "evento": "casamiento_dia",
+          "temporada": "verano",
+          "categorias": [
+            "saco"
+          ],
+          "talle": "XS",
+          "presupuesto": 60000
+        },
+        "propuestas": 1,
+        "propuestas_validas": 1,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 13.0,
+        "respeta_orden": true,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "subir_presupuesto",
+            [
+              [
+                "SAC-003",
+                "XS"
+              ]
+            ],
+            92000
+          ]
+        ]
+      },
+      {
+        "escenario": {
+          "evento": "evento_corporativo",
+          "temporada": "verano",
+          "categorias": [
+            "pantalon"
+          ],
+          "talle": "L",
+          "presupuesto": 60000
+        },
+        "propuestas": 2,
+        "propuestas_validas": 2,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 17.4,
+        "respeta_orden": true,
+        "tipo_repetido": true,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "otro_producto",
+            [
+              [
+                "PAN-004",
+                "L"
+              ]
+            ],
+            50000
+          ],
+          [
+            "otro_producto",
+            [
+              [
+                "PAN-003",
+                "L"
+              ]
+            ],
+            54000
+          ]
+        ]
+      },
+      {
+        "escenario": {
+          "evento": "casamiento_noche",
+          "temporada": "verano",
+          "categorias": [
+            "saco",
+            "camisa"
+          ],
+          "talle": "XS",
+          "presupuesto": 400000
+        },
+        "propuestas": 2,
+        "propuestas_validas": 1,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 18.0,
+        "respeta_orden": true,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "otro_talle",
+            [
+              [
+                "SAC-007",
+                "S"
+              ],
+              [
+                "CAM-007",
+                "XS"
+              ]
+            ],
+            282000
+          ]
+        ]
+      },
+      {
+        "escenario": {
+          "evento": "casamiento_noche",
+          "temporada": "verano",
+          "categorias": [
+            "saco"
+          ],
+          "talle": "XS",
+          "presupuesto": 60000
+        },
+        "propuestas": 1,
+        "propuestas_validas": 0,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 11.5,
+        "respeta_orden": null,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": []
+      },
+      {
+        "escenario": {
+          "evento": "gala",
+          "temporada": "invierno",
+          "categorias": [
+            "saco"
+          ],
+          "talle": "S",
+          "presupuesto": 60000
+        },
+        "propuestas": 1,
+        "propuestas_validas": 0,
+        "uso_respaldo": true,
+        "fallo": false,
+        "segundos": 37.2,
+        "respeta_orden": null,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": []
+      },
+      {
+        "escenario": {
+          "evento": "cumpleanos",
+          "temporada": "invierno",
+          "categorias": [
+            "vestido"
+          ],
+          "talle": "S",
+          "presupuesto": 60000
+        },
+        "propuestas": 2,
+        "propuestas_validas": 2,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 15.7,
+        "respeta_orden": true,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "otro_producto",
+            [
+              [
+                "VES-001",
+                "S"
+              ]
+            ],
+            56000
+          ],
+          [
+            "subir_presupuesto",
+            [
+              [
+                "VES-006",
+                "S"
+              ]
+            ],
+            108000
+          ]
+        ]
+      },
+      {
+        "escenario": {
+          "evento": "casamiento_dia",
+          "temporada": "invierno",
+          "categorias": [
+            "camisa",
+            "pantalon"
+          ],
+          "talle": "XS",
+          "presupuesto": 120000
+        },
+        "propuestas": 2,
+        "propuestas_validas": 2,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 9.2,
+        "respeta_orden": true,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "otro_talle",
+            [
+              [
+                "CAM-004",
+                "XS"
+              ],
+              [
+                "PAN-003",
+                "S"
+              ]
+            ],
+            102000
+          ],
+          [
+            "subir_presupuesto",
+            [
+              [
+                "CAM-004",
+                "XS"
+              ],
+              [
+                "PAN-007",
+                "XS"
+              ]
+            ],
+            146000
+          ]
+        ]
+      },
+      {
+        "escenario": {
+          "evento": "casamiento_noche",
+          "temporada": "verano",
+          "categorias": [
+            "zapatos"
+          ],
+          "talle": "XS",
+          "presupuesto": 60000
+        },
+        "propuestas": 1,
+        "propuestas_validas": 1,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 15.9,
+        "respeta_orden": true,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "subir_presupuesto",
+            [
+              [
+                "ZAP-008",
+                "XS"
+              ]
+            ],
+            115000
+          ]
+        ]
+      },
+      {
+        "escenario": {
+          "evento": "graduacion",
+          "temporada": "verano",
+          "categorias": [
+            "zapatos"
+          ],
+          "talle": "XS",
+          "presupuesto": 120000
+        },
+        "propuestas": 1,
+        "propuestas_validas": 1,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 12.8,
+        "respeta_orden": true,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "otro_producto",
+            [
+              [
+                "ZAP-008",
+                "XS"
+              ]
+            ],
+            115000
+          ]
+        ]
+      },
+      {
+        "escenario": {
+          "evento": "evento_corporativo",
+          "temporada": "verano",
+          "categorias": [
+            "camisa",
+            "pantalon"
+          ],
+          "talle": "L",
+          "presupuesto": 120000
+        },
+        "propuestas": 2,
+        "propuestas_validas": 2,
+        "uso_respaldo": false,
+        "fallo": false,
+        "segundos": 30.9,
+        "respeta_orden": true,
+        "tipo_repetido": false,
+        "violaciones": 0,
+        "opciones": [
+          [
+            "otro_talle",
+            [
+              [
+                "CAM-004",
+                "L"
+              ],
+              [
+                "PAN-006",
+                "M"
+              ]
+            ],
+            120000
+          ],
+          [
+            "subir_presupuesto",
+            [
+              [
+                "CAM-010",
+                "L"
+              ],
+              [
+                "PAN-004",
+                "L"
+              ]
+            ],
+            155000
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "resolucion": {
+    "escenarios": 906,
+    "por_restriccion": {
+      "presupuesto": 750,
+      "stock": 156
+    },
+    "con_solucion": 801,
+    "sin_solucion": 105,
+    "alcances": {
+      "solo candidatos (anterior)": {
+        "con_opcion": 782,
+        "dentro_presupuesto": 81,
+        "violaciones": 0
+      },
+      "catálogo apto (actual)": {
+        "con_opcion": 801,
+        "dentro_presupuesto": 151,
+        "violaciones": 0
+      }
+    },
+    "abstencion_correcta": 105
+  },
+  "ranking": {
+    "recuperados": {
+      "listas": 360,
+      "ordenes": {
+        "semántico": {
+          "mrr": 0.944,
+          "top1": 0.917,
+          "cambian": 0
+        },
+        "híbrido 0.4/0.6": {
+          "mrr": 0.942,
+          "top1": 0.894,
+          "cambian": 341
+        },
+        "híbrido 0.6/0.4 (actual)": {
+          "mrr": 0.923,
+          "top1": 0.875,
+          "cambian": 347
+        }
+      }
+    },
+    "elegibles": {
+      "listas": 240,
+      "ordenes": {
+        "semántico": {
+          "mrr": 0.894,
+          "top1": 0.858,
+          "cambian": 0
+        },
+        "híbrido 0.4/0.6": {
+          "mrr": 0.913,
+          "top1": 0.879,
+          "cambian": 32
+        },
+        "híbrido 0.6/0.4 (actual)": {
+          "mrr": 0.913,
+          "top1": 0.879,
+          "cambian": 38
+        }
+      }
+    }
+  }
+}

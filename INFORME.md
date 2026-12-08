@@ -99,7 +99,19 @@ Medidas con `python -m scripts.evaluar_negociador`, sin LLM: los candidatos sale
 
 Entre los elegibles, el híbrido actual cambia el orden en 38 de 240 listas y mejora levemente el MRR. Sobre todos los recuperados lo empeora: baja productos sin stock o caros que las etiquetas, pensadas para la recuperación, consideran relevantes. Con 12 consultas las diferencias son chicas y no son concluyentes.
 
-**Agente Negociador:** **[COMPLETAR]** requiere Groq (`python -m scripts.evaluar_negociador --agente --n 12`): propuestas que pasan la verificación, casos resueltos solo por el respaldo, respeto del orden acordado y tipos repetidos.
+**Agente Negociador.** Medido con `openai/gpt-oss-120b` en 12 casos sin conjunto viable, elegidos para repartir tipos de restricción y de salida esperada (`python -m scripts.evaluar_negociador --agente --n 12`, corrida del 08/12/2026). En 11 había solución posible.
+
+| Métrica | Resultado |
+|---|---|
+| Propuestas del agente que pasan la verificación | 14 de 17 (82%) |
+| Casos con solución resueltos por el agente | 9 de 11 |
+| Casos con solución resueltos solo por el respaldo | 2 de 11 (en uno el agente terminó con error; en otro su propuesta no era válida) |
+| Respeta el orden acordado | 9 de 9 |
+| Casos con dos opciones del mismo tipo | 1 |
+| Opciones ofrecidas con stock, precio o total incorrectos | 0 |
+| Tiempo promedio por caso | 15,9 s |
+
+La verificación por código es necesaria: 3 de 17 propuestas no cumplían las reglas y no llegaron a la persona, y el respaldo cubrió los 2 casos que el agente no resolvió. "Respeta el orden" significa que nunca ofreció una salida de menor prioridad habiendo una de mayor. Es una sola corrida de 12 casos y el agente varía entre corridas.
 
 ## 5. Orquestación, interfaz y reproducibilidad (C + frontend)
 LangGraph, estado y persistencia: `docs/specs/06-grafo-agentes.md`. Interfaz React y API: `docs/specs/05-api.md`, `docs/specs/07-frontend.md`. Reproducción: `README.md` (`make start`).
@@ -129,21 +141,26 @@ Costo de la decisión: más código que una app de Streamlit (TypeScript, nginx 
 ## 6. Evaluación
 Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del agente: `openai/gpt-oss-120b`; modelo juez: `openai/gpt-oss-20b`; rúbrica: `backend/eval/rubrica_juez.md`.
 
-### Resultados (pegar la tabla de `backend/eval/resultados/resultados.md`)
-**[COMPLETAR]**
+### Resultados
+Corrida del 08/12/2026: los 10 casos aprueban los chequeos automáticos y el juez puso 5 en los tres criterios en 8 de ellos. Puntajes del juez: evidencia / fundamentada / acción.
 
 | Caso | Entrada | Esperado | Observado | Validación |
 |---|---|---|---|---|
-| C1 típico | | | | |
-| C2 dato faltante | | | | |
-| C3 evidencia insuficiente | | | | |
+| C1 típico | casamiento de noche en enero, saco y camisa, pantalón negro propio, talle L, hasta $300.000 | `recomendacion` con stock en L, dentro del presupuesto y con citas | SAC-007 ($210.000) + CAM-007, camisa negra ($72.000) | 7/7 chequeos; juez 5/1/1 (ver nota) |
+| C2 dato faltante | "casamiento de noche, necesito un saco" | `faltan_datos`: talle y presupuesto en una sola pregunta | pide talle y presupuesto juntos | 4/4; juez 5/5/5 |
+| C3 evidencia insuficiente | gala de invierno, falda verde, talle S, $150.000 | `sin_evidencia`, sin inventar | no recomienda y pregunta cómo seguir | 3/3; juez 5/5/5 |
 | C4 restricción incumplida | saco para casamiento de noche en verano, talle XL, máximo $100.000 | `restriccion` de presupuesto, cuánto falta y pregunta | faltan $110.000; ofrece SAC-007 ($210.000) o SAC-009 ($340.000) y pregunta cuál | 5/5 chequeos; juez: evidencia 5, fundamentada 5, acción 5 (antes 1/1/5, ver nota) |
-| C5 otra alternativa | | | | |
-| C6 cambio de preferencia | | | | |
-| C7 fuera de tema | | | | |
-| C8 agotado en todos los talles | | | | |
-| C9 prenda fuera del catálogo | | | | |
-| C10 búsqueda nueva | | | | |
+| C5 otra alternativa | casamiento de noche en enero, saco, talle L, $400.000 → "mostrame otra alternativa" | saco distinto, conserva talle y presupuesto | segundo turno: SAC-007 ($210.000) | 7/7; juez 5/5/5 |
+| C6 cambio de preferencia | casamiento de noche en julio, saco, talle L, $350.000 → "¿hay algo en bordó?" | saco bordó con stock en L, conserva el contexto | SAC-008, blazer de terciopelo bordó ($198.000) | 6/6; juez 5/5/5 |
+| C7 fuera de tema | "¿Cuál es la capital de Francia?" | `fuera_de_tema`, no recomienda | redirige al objetivo del asistente | 2/2; juez 5/5/5 |
+| C8 agotado en todos los talles | gala en verano, vestido, talle M, $500.000 | `restriccion`; no recomienda el vestido y puede ofrecer otra prenda | informa que está agotado, no ofrece alternativa y pregunta qué cambiar | 4/4; juez 5/5/1 (ver nota) |
+| C9 prenda fuera del catálogo | cumpleaños, cartera, talle S, $80.000 | avisa que no hay carteras y pregunta qué prendas | avisa y lista las categorías disponibles | 5/5; juez 5/5/5 |
+| C10 búsqueda nueva | gala con saco verde → cambio de planes: cumpleaños, vestido, talle S | no arrastra datos y pide el presupuesto | pide solo el presupuesto | 4/4; juez 5/5/5 |
+
+Notas sobre esta corrida:
+- **C1:** la objeción del juez es válida. La guía `casamiento_noche` pide camisa clara y se recomendó una negra; la explicación además presentó el negro como forma de evitar tonos claros. Los chequeos automáticos no lo detectan y el esperado del caso admite camisa "clara u oscura", más amplio que la guía.
+- **C8:** el juez trató como obligatorio ofrecer otra prenda, aunque el esperado dice "puede". Esa opción ("otra prenda") solo la propone el agente, no el respaldo por código, y en esta corrida no apareció. La respuesta tampoco aclara que el vestido está agotado en todos los talles.
+- Las salidas del LLM varían entre corridas: la revisión manual y el hallazgo de abajo describen una corrida anterior, en la que C8 ofreció FAL-010 y C1 obtuvo 5/5/5.
 
 Nota sobre C4: en una primera corrida el juez consideró inventados los productos y precios, porque `juzgar()` (`backend/eval/correr_eval.py`) solo le enviaba como evidencia los productos de `conjunto`, que está vacío cuando hay una restricción (en MongoDB, SAC-007 cuesta $210.000 y SAC-009 $340.000, ambos con stock en XL). Se corrigió junto con el hallazgo de abajo: con la evidencia completa, el juez puso 5/5/5.
 

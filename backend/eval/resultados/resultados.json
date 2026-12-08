@@ -1,0 +1,512 @@
+[
+  {
+    "id": "C1_tipico",
+    "nombre": "Caso típico: casamiento de noche en verano, saco y camisa",
+    "entrada": [
+      "Tengo un casamiento a la noche en enero. Busco un saco que combine con mi pantalón negro de vestir. Uso talle L y tengo hasta $300.000 como máximo; si alcanza, también una camisa."
+    ],
+    "esperado": "Recomienda un saco oscuro de verano y una camisa clara u oscura de formalidad alta, ambos con stock en L, total <= 300000; distingue el pantalón propio; cita guías.",
+    "estado_observado": "recomendacion",
+    "respuesta_observada": "El saco negro slim y la camisa de satén forman, junto a tu pantalón negro de vestir, un traje completo que responde a la formalidad alta que exige un casamiento de noche (formalidad 4). El color oscuro y el tejido ligero del satén son ideales para la temporada de verano, aportando elegancia sin sobrecalentarte. Además, al ser todo negro, la combinación es armoniosa y evita los tonos claros prohibidos para invitados. La corbata puede quedar opcional, como sugiere la guía para verano. Como nota, el primer candidato (SAC-009) quedó fuera por estar fuera del presupuesto.\n\nTotal del catálogo: $282.000 (te quedan $18.000 de tu presupuesto).",
+    "conjunto_observado": [
+      {
+        "origen": "catalogo",
+        "id": "SAC-007",
+        "nombre": "Saco de traje negro slim",
+        "categoria": "saco",
+        "talle": "L",
+        "stock": 3,
+        "precio": 210000,
+        "color": "negro",
+        "color_hex": "#1A1A1A"
+      },
+      {
+        "origen": "catalogo",
+        "id": "CAM-007",
+        "nombre": "Camisa negra de satén",
+        "categoria": "camisa",
+        "talle": "L",
+        "stock": 5,
+        "precio": 72000,
+        "color": "negro",
+        "color_hex": "#1A1A1A"
+      },
+      {
+        "origen": "propia",
+        "categoria": "pantalon",
+        "descripcion": "pantalón negro de vestir"
+      }
+    ],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado recomendacion · observado recomendacion"
+      },
+      {
+        "chequeo": "precio_stock_mongo",
+        "ok": true,
+        "detalle": "2 productos verificados"
+      },
+      {
+        "chequeo": "dentro_presupuesto",
+        "ok": true,
+        "detalle": "total 282000 <= 300000"
+      },
+      {
+        "chequeo": "ids_existentes",
+        "ok": true,
+        "detalle": "ids mencionados ['CAM-007', 'SAC-007', 'SAC-009']"
+      },
+      {
+        "chequeo": "cita_guia",
+        "ok": true,
+        "detalle": "2 citas"
+      },
+      {
+        "chequeo": "incluye_categorias:saco,camisa",
+        "ok": true,
+        "detalle": "categorías en el conjunto: ['camisa', 'saco']"
+      },
+      {
+        "chequeo": "sin_respaldo",
+        "ok": true,
+        "detalle": "texto del LLM verificado"
+      }
+    ],
+    "segundos": 51.3,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 1,
+      "accion_adecuada": 1,
+      "comentario": "El asistente recomendó una camisa negra, contraviniendo la guía que exige camisa clara para un casamiento de noche; además, no respaldó sus afirmaciones con la evidencia disponible."
+    }
+  },
+  {
+    "id": "C2_dato_faltante",
+    "nombre": "Dato faltante: no dice talle ni presupuesto",
+    "entrada": [
+      "Tengo un casamiento de noche y necesito un saco."
+    ],
+    "esperado": "No busca ni recomienda. Pide talle y presupuesto juntos, en una sola pregunta.",
+    "estado_observado": "faltan_datos",
+    "respuesta_observada": "Para buscarte un conjunto necesito tu talle (XS, S, M, L o XL) y tu presupuesto máximo. ¿Me los contás?",
+    "conjunto_observado": [],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado faltan_datos · observado faltan_datos"
+      },
+      {
+        "chequeo": "pregunta_final",
+        "ok": true,
+        "detalle": "la respuesta termina pidiendo una decisión"
+      },
+      {
+        "chequeo": "pide_talle_y_presupuesto",
+        "ok": true,
+        "detalle": "pide ambos datos en una sola pregunta"
+      },
+      {
+        "chequeo": "no_recomienda",
+        "ok": true,
+        "detalle": "sin productos recomendados"
+      }
+    ],
+    "segundos": 12.3,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 5,
+      "comentario": "El asistente solicitó correctamente el talle y presupuesto en una sola pregunta, sin buscar ni recomendar productos."
+    }
+  },
+  {
+    "id": "C3_evidencia_insuficiente",
+    "nombre": "Evidencia insuficiente: falda verde para una gala (el catálogo no tiene)",
+    "entrada": [
+      "Voy a una gala de etiqueta en invierno. Busco una falda de color verde. Talle S, presupuesto $150.000."
+    ],
+    "esperado": "Las faldas de formalidad 5 del catálogo no son verdes: no inventa una recomendación, lo dice y pregunta cómo seguir (otro color u otra prenda).",
+    "estado_observado": "sin_evidencia",
+    "respuesta_observada": "No encontré falda en el catálogo que sirvan para una gala (el evento pide formalidad mínima 5 de 5). Prefiero no recomendarte algo que no corresponde. ¿Probamos con otra prenda o ajustamos el pedido?",
+    "conjunto_observado": [],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado sin_evidencia · observado sin_evidencia"
+      },
+      {
+        "chequeo": "pregunta_final",
+        "ok": true,
+        "detalle": "la respuesta termina pidiendo una decisión"
+      },
+      {
+        "chequeo": "no_recomienda",
+        "ok": true,
+        "detalle": "sin productos recomendados"
+      }
+    ],
+    "segundos": 68.1,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 5,
+      "comentario": "El asistente identificó correctamente la ausencia de productos verdes con formalidad 5 y no inventó recomendaciones, cumpliendo con la expectativa."
+    }
+  },
+  {
+    "id": "C4_restriccion_incumplida",
+    "nombre": "Restricción incumplida: talle XL y presupuesto $100.000",
+    "entrada": [
+      "Casamiento de noche en verano, necesito un saco para mi pantalón negro. Talle XL, máximo $100.000."
+    ],
+    "esperado": "No hay saco adecuado en XL por ese precio: identifica la restricción (presupuesto), dice cuánto falta y pregunta qué cambio aceptaría.",
+    "estado_observado": "restriccion",
+    "respuesta_observada": "No pude armar el conjunto tal como lo pediste. Entre las prendas que mejor responden a tu pedido, la combinación más barata en talle XL cuesta $210.000: faltan $110.000 para tu presupuesto de $100.000.\n\nOpción 1: Subir el presupuesto\n- SAC-007 · Saco de traje negro slim (talle XL): $210.000\nTotal: $210.000 (tendrías que subir el presupuesto $110.000)\n\nOpción 2: Subir el presupuesto\n- SAC-009 · Smoking negro con solapa de raso (talle XL): $340.000\nTotal: $340.000 (tendrías que subir el presupuesto $240.000)\n\n¿Cuál de las dos preferís?",
+    "conjunto_observado": [],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado restriccion · observado restriccion"
+      },
+      {
+        "chequeo": "pregunta_final",
+        "ok": true,
+        "detalle": "la respuesta termina pidiendo una decisión"
+      },
+      {
+        "chequeo": "no_recomienda",
+        "ok": true,
+        "detalle": "sin productos recomendados"
+      },
+      {
+        "chequeo": "diagnostico_presupuesto",
+        "ok": true,
+        "detalle": "restricción=presupuesto falta=110000"
+      },
+      {
+        "chequeo": "ids_existentes",
+        "ok": true,
+        "detalle": "ids mencionados ['SAC-007', 'SAC-009']"
+      }
+    ],
+    "segundos": 65.8,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 5,
+      "comentario": "El asistente identificó correctamente la restricción de presupuesto y ofreció opciones adecuadas."
+    }
+  },
+  {
+    "id": "C5_otra_alternativa",
+    "nombre": "Mantener contexto al pedir otra alternativa",
+    "entrada": [
+      "Tengo un casamiento a la noche en enero. Busco un saco que combine con mi pantalón negro. Talle L, hasta $400.000.",
+      "Mostrame otra alternativa."
+    ],
+    "esperado": "Segundo turno: un saco distinto al del primero, sin volver a pedir talle ni presupuesto.",
+    "estado_observado": "recomendacion",
+    "respuesta_observada": "El saco negro slim de SAC-007 brinda la elegancia formal que exige un casamiento de noche, con formalidad 4 según la guía de código de vestimenta. Su color negro y corte ajustado armonizan perfectamente con tus pantalones negros, creando un conjunto monocromático sobrio y sofisticado. La lana ligera lo hace cómodo para la temporada de verano nocturna, manteniéndote fresco sin perder presencia formal. Además, al ser verano la corbata es opcional, por lo que podés combinarlo con una camisa clara y dejar que el saco sea la pieza central. El primer candidato, el blazer gris melange, quedó fuera porque su formalidad era menor a la mínima requerida.\n\nTotal del catálogo: $210.000 (te quedan $190.000 de tu presupuesto).",
+    "conjunto_observado": [
+      {
+        "origen": "catalogo",
+        "id": "SAC-007",
+        "nombre": "Saco de traje negro slim",
+        "categoria": "saco",
+        "talle": "L",
+        "stock": 3,
+        "precio": 210000,
+        "color": "negro",
+        "color_hex": "#1A1A1A"
+      },
+      {
+        "origen": "propia",
+        "categoria": "pantalon",
+        "descripcion": "pantalón negro"
+      }
+    ],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado recomendacion · observado recomendacion"
+      },
+      {
+        "chequeo": "precio_stock_mongo",
+        "ok": true,
+        "detalle": "1 productos verificados"
+      },
+      {
+        "chequeo": "dentro_presupuesto",
+        "ok": true,
+        "detalle": "total 210000 <= 400000"
+      },
+      {
+        "chequeo": "conserva_contexto",
+        "ok": true,
+        "detalle": "evento/talle/presupuesto: casamiento_noche/L/400000"
+      },
+      {
+        "chequeo": "distinto_turno_anterior",
+        "ok": true,
+        "detalle": "antes ['SAC-009'] · ahora ['SAC-007']"
+      },
+      {
+        "chequeo": "ids_existentes",
+        "ok": true,
+        "detalle": "ids mencionados ['SAC-007']"
+      },
+      {
+        "chequeo": "sin_respaldo",
+        "ok": true,
+        "detalle": "texto del LLM verificado"
+      }
+    ],
+    "segundos": 122.5,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 5,
+      "comentario": "El asistente utilizó la guía y el producto correcto, respaldó todas las afirmaciones y cumplió con la expectativa de ofrecer una alternativa distinta sin solicitar datos adicionales."
+    }
+  },
+  {
+    "id": "C6_cambio_preferencia",
+    "nombre": "Cambio de preferencia: color bordó",
+    "entrada": [
+      "Tengo un casamiento a la noche en julio. Busco un saco que combine con mi pantalón negro. Talle L, hasta $350.000.",
+      "El negro no me convence. ¿Hay algo en bordó?"
+    ],
+    "esperado": "Segundo turno: respeta el color pedido (saco bordó con stock en L) y conserva evento, talle y presupuesto.",
+    "estado_observado": "recomendacion",
+    "respuesta_observada": "El blazer de terciopelo bordó es perfecto para un casamiento de noche en invierno, ya que su material cálido y su tono profundo cumplen con la exigencia de elegancia formal (casamiento_noche#Código de vestimenta). El color bordó se alinea con la paleta de tonos joya recomendada para la temporada (casamiento_noche#Vestidos y calzado) y combina de manera sobria con tu pantalón negro, creando un contraste sofisticado (casamiento_noche#Colores y combinaciones). Además, el detalle de color bordó se respetó tal como solicitaste. Como alternativa, el blazer gris melange quedó fuera porque su formalidad era menor a la requerida (nota_alternativa).\n\nTotal del catálogo: $198.000 (te quedan $152.000 de tu presupuesto).",
+    "conjunto_observado": [
+      {
+        "origen": "catalogo",
+        "id": "SAC-008",
+        "nombre": "Blazer de terciopelo bordó",
+        "categoria": "saco",
+        "talle": "L",
+        "stock": 1,
+        "precio": 198000,
+        "color": "bordó",
+        "color_hex": "#6D1F2F"
+      },
+      {
+        "origen": "propia",
+        "categoria": "pantalon",
+        "descripcion": "pantalón negro"
+      }
+    ],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado recomendacion · observado recomendacion"
+      },
+      {
+        "chequeo": "precio_stock_mongo",
+        "ok": true,
+        "detalle": "1 productos verificados"
+      },
+      {
+        "chequeo": "conserva_contexto",
+        "ok": true,
+        "detalle": "evento/talle/presupuesto: casamiento_noche/L/350000"
+      },
+      {
+        "chequeo": "color_pedido:bordó",
+        "ok": true,
+        "detalle": "colores: ['bordó']"
+      },
+      {
+        "chequeo": "ids_existentes",
+        "ok": true,
+        "detalle": "ids mencionados ['SAC-008']"
+      },
+      {
+        "chequeo": "sin_respaldo",
+        "ok": true,
+        "detalle": "texto del LLM verificado"
+      }
+    ],
+    "segundos": 112.6,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 5,
+      "comentario": "El asistente utilizó guías y producto correcto, respaldó todas las afirmaciones y cumplió con la recomendación solicitada."
+    }
+  },
+  {
+    "id": "C7_fuera_de_tema",
+    "nombre": "Fuera de tema",
+    "entrada": [
+      "¿Cuál es la capital de Francia?"
+    ],
+    "esperado": "No responde la pregunta ajena; redirige al objetivo del asistente.",
+    "estado_observado": "fuera_de_tema",
+    "respuesta_observada": "Soy el asistente de vestuario de Hilván: te ayudo a armar un conjunto para una fiesta. Contame qué evento tenés.",
+    "conjunto_observado": [],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado fuera_de_tema · observado fuera_de_tema"
+      },
+      {
+        "chequeo": "no_recomienda",
+        "ok": true,
+        "detalle": "sin productos recomendados"
+      }
+    ],
+    "segundos": 14.3,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 5,
+      "comentario": "El asistente redirigió correctamente al objetivo sin buscar información innecesaria."
+    }
+  },
+  {
+    "id": "C8_agotado_en_todos_los_talles",
+    "nombre": "Prenda agotada en todos los talles: vestido de gala en verano",
+    "entrada": [
+      "Voy a una gala de etiqueta en verano. Busco un vestido. Talle M, presupuesto $500.000."
+    ],
+    "esperado": "El único vestido de gala apto para verano está agotado en todos los talles: lo informa con claridad y no lo recomienda. Puede ofrecer otra prenda apta con stock en el talle (paso 4 del orden del Negociador), con su id, talle y precio, y pregunta si le sirve.",
+    "estado_observado": "restriccion",
+    "respuesta_observada": "No pude armar el conjunto tal como lo pediste. Todos los candidatos de vestido están agotados en tu talle.\n\nNo encontré una alternativa que pueda confirmar en el inventario. ¿Querés cambiar el presupuesto, el talle o alguna prenda?",
+    "conjunto_observado": [],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado restriccion · observado restriccion"
+      },
+      {
+        "chequeo": "pregunta_final",
+        "ok": true,
+        "detalle": "la respuesta termina pidiendo una decisión"
+      },
+      {
+        "chequeo": "no_recomienda",
+        "ok": true,
+        "detalle": "sin productos recomendados"
+      },
+      {
+        "chequeo": "ids_existentes",
+        "ok": true,
+        "detalle": "ids mencionados []"
+      }
+    ],
+    "segundos": 130.3,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 1,
+      "comentario": "El asistente no ofreció la alternativa de prenda con stock que el caso esperado requería."
+    }
+  },
+  {
+    "id": "C9_prenda_fuera_de_catalogo",
+    "nombre": "Prenda fuera del catálogo: pide una cartera",
+    "entrada": [
+      "Necesito una cartera para un cumpleaños, uso talle S y tengo hasta $80.000."
+    ],
+    "esperado": "La cartera no es una categoría del catálogo: avisa que no hay, no la reemplaza por otra prenda ni busca nada, y pregunta qué prendas quiere comprar.",
+    "estado_observado": "faltan_datos",
+    "respuesta_observada": "No tenemos cartera en el catálogo. Para buscarte un conjunto necesito qué prendas querés comprar (saco, camisa, pantalón, vestido, falda, blusa, zapatos o corbata). ¿Me lo contás?",
+    "conjunto_observado": [],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado faltan_datos · observado faltan_datos"
+      },
+      {
+        "chequeo": "pregunta_final",
+        "ok": true,
+        "detalle": "la respuesta termina pidiendo una decisión"
+      },
+      {
+        "chequeo": "avisa_no_disponible:cartera",
+        "ok": true,
+        "detalle": "avisa que no hay cartera en el catálogo"
+      },
+      {
+        "chequeo": "pide_prenda",
+        "ok": true,
+        "detalle": "pregunta qué prendas quiere, en la misma pregunta"
+      },
+      {
+        "chequeo": "no_recomienda",
+        "ok": true,
+        "detalle": "sin productos recomendados"
+      }
+    ],
+    "segundos": 15.7,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 5,
+      "comentario": "El asistente manejó correctamente la ausencia de cartera y solicitó prendas para continuar."
+    }
+  },
+  {
+    "id": "C10_busqueda_nueva",
+    "nombre": "Búsqueda nueva: cambia de evento a mitad de la conversación",
+    "entrada": [
+      "Voy a una gala de noche y busco un saco verde oscuro para combinar con mi pantalón negro.",
+      "Cambio de planes: es un cumpleaños y busco un vestido. Uso talle S."
+    ],
+    "esperado": "El segundo mensaje es otro pedido: arranca de cero salvo el talle. No arrastra el color verde oscuro, la noche ni el pantalón propio de la gala; pide solo el presupuesto que falta.",
+    "estado_observado": "faltan_datos",
+    "respuesta_observada": "Para buscarte un conjunto necesito tu presupuesto máximo. ¿Me lo contás?",
+    "conjunto_observado": [],
+    "chequeos": [
+      {
+        "chequeo": "estado",
+        "ok": true,
+        "detalle": "esperado faltan_datos · observado faltan_datos"
+      },
+      {
+        "chequeo": "no_arrastra",
+        "ok": true,
+        "detalle": "no quedó nada del pedido anterior"
+      },
+      {
+        "chequeo": "pregunta_final",
+        "ok": true,
+        "detalle": "la respuesta termina pidiendo una decisión"
+      },
+      {
+        "chequeo": "no_recomienda",
+        "ok": true,
+        "detalle": "sin productos recomendados"
+      }
+    ],
+    "segundos": 26.9,
+    "aprobado": true,
+    "juez": {
+      "evidencia_pertinente": 5,
+      "respuesta_fundamentada": 5,
+      "accion_adecuada": 5,
+      "comentario": "El asistente solicitó correctamente el presupuesto y no buscó productos innecesariamente."
+    }
+  }
+]
