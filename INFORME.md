@@ -104,7 +104,7 @@ Entre los elegibles, el híbrido actual cambia el orden en 38 de 240 listas y me
 LangGraph, estado y persistencia: `docs/specs/06-grafo-agentes.md`. Interfaz React y API: `docs/specs/05-api.md`, `docs/specs/07-frontend.md`. Reproducción: `README.md` (`make start`).
 
 ### Interfaz: por qué React + FastAPI y no Streamlit
-El acuerdo inicial del grupo preveía una app de Streamlit como acceso para la cátedra. La cambiamos por una **API en FastAPI con documentación interactiva** (`/docs`, Swagger), que es una de las formas de acceso que admite el enunciado, más una **web en React** que consume esa misma API. Hay dos formas de probar el sistema:
+El acuerdo inicial del grupo preveía una app de Streamlit como acceso para la cátedra. La cambiamos por una **API en FastAPI con documentación interactiva** (`/docs`, Swagger), que es una de las opciones que da el enunciado (*"una interfaz en Streamlit, una API con documentación interactiva o un script con entradas preparadas"*, sección *Acceso para la cátedra*), más una **web en React** que consume esa misma API. Hay dos formas de probar el sistema:
 
 | Acceso | URL | Para qué |
 |---|---|---|
