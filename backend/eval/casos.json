@@ -157,5 +157,23 @@
         "no_recomienda"
       ]
     }
+  },
+  {
+    "id": "C10_busqueda_nueva",
+    "nombre": "Búsqueda nueva: cambia de evento a mitad de la conversación",
+    "turnos": [
+      "Voy a una gala de noche y busco un saco verde oscuro para combinar con mi pantalón negro.",
+      "Cambio de planes: es un cumpleaños y busco un vestido. Uso talle S."
+    ],
+    "esperado": {
+      "descripcion": "El segundo mensaje es otro pedido: arranca de cero salvo el talle. No arrastra el color verde oscuro, la noche ni el pantalón propio de la gala; pide solo el presupuesto que falta.",
+      "estado": "faltan_datos",
+      "chequeos": [
+        "estado",
+        "no_arrastra",
+        "pregunta_final",
+        "no_recomienda"
+      ]
+    }
   }
 ]
