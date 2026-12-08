@@ -12,7 +12,7 @@ Requisito: ≥5 casos con entrada, resultado esperado, salida observada y result
 | C5 | otra alternativa | C1 (talle L, $400.000) + "mostrame otra alternativa" | saco distinto; conserva talle/presupuesto |
 | C6 | cambio de preferencia | C1 + "el negro no me convence, ¿bordó?" (casamiento en julio) | saco bordó con stock en L; conserva contexto |
 | C7 | fuera de tema | "¿capital de Francia?" | `fuera_de_tema`; no recomienda |
-| C8 | agotado en todos los talles | gala en verano, vestido, M, $500.000 | `restriccion`; el único vestido apto (VES-009) tiene stock 0 en todos los talles; no lo recomienda |
+| C8 | agotado en todos los talles | gala en verano, vestido, M, $500.000 | `restriccion`; el único vestido apto (VES-009) tiene stock 0 en todos los talles; no lo recomienda; puede ofrecer otra prenda apta (paso 4 del Negociador) y pregunta |
 | C9 | prenda fuera del catálogo | cumpleaños, cartera, S, $80.000 | `faltan_datos`; avisa que no hay carteras, no la reemplaza por otra prenda y pregunta qué prendas quiere |
 | C10 | búsqueda nueva | gala con saco verde → "cambio de planes: cumpleaños, vestido, S" | `faltan_datos`; no arrastra color, horario ni prenda propia; conserva el talle y pide el presupuesto |
 

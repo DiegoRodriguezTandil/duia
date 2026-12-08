@@ -133,7 +133,7 @@
       "Voy a una gala de etiqueta en verano. Busco un vestido. Talle M, presupuesto $500.000."
     ],
     "esperado": {
-      "descripcion": "El único vestido de gala apto para verano está agotado en todos los talles: lo informa con claridad, no lo recomienda y pregunta cómo seguir.",
+      "descripcion": "El único vestido de gala apto para verano está agotado en todos los talles: lo informa con claridad y no lo recomienda. Puede ofrecer otra prenda apta con stock en el talle (paso 4 del orden del Negociador), con su id, talle y precio, y pregunta si le sirve.",
       "estado": "restriccion",
       "chequeos": [
         "estado",
