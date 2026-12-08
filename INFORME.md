@@ -129,7 +129,7 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 | C1 típico | | | | |
 | C2 dato faltante | | | | |
 | C3 evidencia insuficiente | | | | |
-| C4 restricción incumplida | saco para casamiento de noche en verano, talle XL, máximo $100.000 | `restriccion` de presupuesto, cuánto falta y pregunta | faltan $110.000; ofrece SAC-007 ($210.000) o SAC-009 ($340.000) y pregunta cuál | 5/5 chequeos; juez: evidencia 1, fundamentada 1, acción 5 (ver nota) |
+| C4 restricción incumplida | saco para casamiento de noche en verano, talle XL, máximo $100.000 | `restriccion` de presupuesto, cuánto falta y pregunta | faltan $110.000; ofrece SAC-007 ($210.000) o SAC-009 ($340.000) y pregunta cuál | 5/5 chequeos; juez: evidencia 5, fundamentada 5, acción 5 (antes 1/1/5, ver nota) |
 | C5 otra alternativa | | | | |
 | C6 cambio de preferencia | | | | |
 | C7 fuera de tema | | | | |
@@ -137,13 +137,28 @@ Metodología: `docs/specs/08-evaluacion.md`. Comando: `make eval`. Modelo del ag
 | C9 prenda fuera del catálogo | | | | |
 | C10 búsqueda nueva | | | | |
 
-Nota sobre C4 (corrida individual del caso): el juez consideró inventados los productos y precios. `juzgar()` (`backend/eval/correr_eval.py`) solo le envía como evidencia los productos de `conjunto`, que está vacío cuando hay una restricción. En MongoDB, SAC-007 cuesta $210.000 y SAC-009 $340.000, ambos con stock en XL.
+Nota sobre C4: en una primera corrida el juez consideró inventados los productos y precios, porque `juzgar()` (`backend/eval/correr_eval.py`) solo le enviaba como evidencia los productos de `conjunto`, que está vacío cuando hay una restricción (en MongoDB, SAC-007 cuesta $210.000 y SAC-009 $340.000, ambos con stock en XL). Se corrigió junto con el hallazgo de abajo: con la evidencia completa, el juez puso 5/5/5.
 
 ### Revisión manual de al menos una evaluación del juez
-**[COMPLETAR]** Caso: … · Puntajes del juez: … · Mi revisión: … · ¿Coincide? … · Por qué: …
+Revisamos a mano los 5 casos en los que el juez puso alguna nota de 3 o menos (C3, C5, C6, C7, C8). Detalle de uno:
+
+- **Caso:** C8 · prenda agotada en todos los talles. *"Voy a una gala de etiqueta en verano. Busco un vestido. Talle M, presupuesto $500.000."*
+- **Salida del asistente:** *"No pude armar el conjunto tal como lo pediste. Todos los candidatos de vestido están agotados en tu talle. Opción 1: Otra prenda — FAL-010 · Falda de gala de lentejuelas plata (talle M): $175.000. ¿Te sirve esta opción?"*
+- **Puntajes del juez:** evidencia 5 · fundamentada 3 · acción **1**. Comentario: *"ofreció una prenda que no es un vestido, lo que contradice la restricción esperada de no recomendar nada y preguntar cómo seguir"*.
+- **Nuestra revisión:** la acción es **correcta**. Informa que el vestido está agotado, no lo recomienda y ofrece otra prenda apta (formalidad 5, stock en M, dentro del presupuesto) preguntando si le sirve: es el paso 4 del orden acordado del Negociador (*otra prenda*). Verificamos en MongoDB que FAL-010 cuesta $175.000 y tiene 6 unidades en M.
+- **¿Coincide?** No.
+- **Por qué:** el resultado esperado del caso (`casos.json`) decía *"no lo recomienda y pregunta cómo seguir"*, escrito antes de que el Negociador ofreciera otras prendas, y el juez lo aplicó literalmente. Además, FAL-010 no figuraba en la evidencia que recibía el juez (la ofreció el Negociador fuera de los candidatos), de ahí el 3 en *fundamentada*. Corregimos el esperado para que admita el paso 4 y sumamos a la evidencia los productos ofrecidos por el Negociador.
+
+En los otros cuatro casos la conclusión fue la misma: el asistente actuó bien y el juez se equivocó por falta de información (C3 no veía los descartados, C5 no veía el turno anterior) o por una rúbrica ambigua (C7: no había afirmaciones que respaldar; C6: no tomó *bordó* como *borgoña*).
 
 ### Hallazgo concreto
-**[COMPLETAR]** Formato: qué pasó → evidencia → causa → qué se hizo o se asume como limitación.
+**El juez evaluaba con evidencia incompleta y castigaba respuestas correctas.**
+
+- **Qué pasó:** en la primera corrida completa, todos los casos pasaron los chequeos automáticos, pero el juez puso 1 en *evidencia* y *fundamentada* a casos que estaban bien (C4, C5) y 3 a C1, comentando *"afirmaciones sobre telas y código de vestimenta sin respaldo"*.
+- **Evidencia:** la respuesta de C1 citaba la guía `casamiento_noche#Código de vestimenta` y los materiales de las fichas de producto; los dos datos existían, pero no estaban en lo que se le enviaba al juez.
+- **Causa:** `juzgar()` le pasaba al juez solo los **nombres** de las guías citadas (no su texto) y, de los productos, solo lo que hay en MongoDB (nombre, precio, stock), sin la ficha de Chroma (color, material, formalidad, temporada). Cuando no había conjunto (restricciones) no le llegaba ningún producto, y en conversaciones de dos turnos solo veía el último.
+- **Qué se hizo:** el juez ahora recibe el texto de las guías, la ficha completa de cada producto considerado, los descartados con su motivo, todos los turnos y los productos ofrecidos por el Negociador; la rúbrica aclara qué puntuar cuando no hay nada que respaldar. Resultado: C1 pasó de 3/3/5 a 5/5/5, C3 de 1/1/5 a 5/5/5, C4 de 1/1/5 a 5/5/5 y C5 de 5/5/1 a 3/5/5.
+- **Lección:** un LLM juez es tan bueno como la evidencia que recibe. Por eso un caso se aprueba por los **chequeos automáticos** contra MongoDB, y el juez se usa como evaluación complementaria y se revisa a mano.
 
 ## 7. Limitaciones
 - Datos sintéticos y catálogo chico (80 productos); los resultados no generalizan a un catálogo real.
