@@ -17,16 +17,24 @@ Fuente de verdad en código: `backend/app/contrato.py`. Cambios = acuerdo de los
 Los campos transitorios se reinician en cada turno (`CAMPOS_TRANSITORIOS`); persisten `mensajes`, `preferencias` e `ids_mostrados`.
 
 ## Firmas entre partes
+Declaradas (como documentación) en `backend/app/contrato.py`, con el detalle de cada clave. Verificadas contra el código y los datos reales.
 ```python
-# A → C (rag.py)
-buscar_productos(query, categoria, excluir_ids) -> [{"id","score","texto","categoria","formalidad","color", ...}]
-buscar_guia_estilo(query, evento=None) -> [{"fuente","seccion","texto","score","formalidad_min","evento"}]   # con `evento`: filtro exacto por clave
-formalidad_por_evento() -> {evento: formalidad_min}   # lee el front matter de data/guias (cacheado)
-# B → C (inventario.py)
-verificar_inventario(ids, talle) -> {id: {"nombre","categoria","precio","stock_talle","talles_con_stock"}}
-armar_conjuntos(verificados, presupuesto, prendas_buscadas) -> {"viable", "conjuntos":[{"items","total","puntaje"}], "diagnostico":{"restriccion","falta",...}}
+# A → C
+rag.buscar_productos(query, categoria, excluir_ids=None) -> [{"id","nombre","score","texto","categoria","formalidad","color","color_hex","material","temporada","ocasiones"}]
+rag.buscar_guia_estilo(query, evento=None) -> [{"fuente","seccion","texto","score","formalidad_min","evento"}]   # con `evento`: filtro exacto por clave
+rag.formalidad_por_evento() -> {evento: formalidad_min}   # lee el front matter de data/guias (cacheado)
+relevancia.formalidad_minima(evento) -> int | None
+relevancia.evaluar_categoria(categoria, query, prefs, formalidad_min, guias, excluir_ids, candidatos_iniciales=None)
+    -> {"query","resultados","motivo","intentos","descartados":[{"id","motivo"}],"todos"}
+estilista.ejecutar_estilista(prefs, buscar, excluir_ids) -> {"guias", "candidatos": {cat: {"query","resultados"}}}
+# B → C
+inventario.verificar_inventario(ids, talle) -> {id: {"nombre","categoria","precio","stock_talle","talles_con_stock"}}   # ids inexistentes: se omiten
+inventario.armar_conjuntos(verificados, presupuesto, prendas_buscadas)
+    -> {"viable", "conjuntos":[{"items","total","puntaje"}], "diagnostico":{"restriccion","categoria","detalle","falta", ...}}
+negociador.ids_aptos(formalidad_min, temporada) -> [id]
+negociador.negociar(prefs, diagnostico, ids_candidatos, aptos) -> (texto, ids_ofrecidos)
 ```
-`score` = 1 − distancia coseno. `diagnostico.restriccion ∈ {sin_candidatos, stock, presupuesto}`.
+`score` = 1 − distancia coseno. `diagnostico.restriccion ∈ {sin_candidatos, stock, presupuesto}` (de `armar_conjuntos`; extra: `minimo` y `mas_baratos` en presupuesto, `otros_talles` en stock). El grafo agrega `evidencia` (nodo `sin_evidencia`, con `categorias`, `motivos`, `intentos`).
 
 ## Eventos (claves fijas)
 `EVENTOS` en `backend/app/contrato.py` es un dict **clave → nombre** (`nombre_evento(clave)`, p. ej. «un casamiento de noche»; se usa en las queries y en los prompts); `Evento = Literal[tuple(EVENTOS)]` tipa `Preferencias.evento`. 9 claves: `casamiento_dia`, `casamiento_noche`, `cumpleanos`, `evento_corporativo`, `fiesta_casual`, `gala`, `graduacion`, `bautismo`, `otro`.
