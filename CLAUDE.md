@@ -89,4 +89,4 @@ docs/Enunciado_TP_Grupal_Modulo_6.pdf   enunciado de la cátedra (requisitos de 
 - El prototipo sugería subir una foto de una prenda; no se implementó (gpt-oss no es multimodal).
 
 ## Skills del proyecto (`.claude/skills/`)
-`rag-chroma` · `inventario-mongo` · `grafo-langgraph` · `frontend-react` · `datos-catalogo` · `eval-benchmark` · `stack-docker`
+`rag-chroma` · `inventario-mongo` · `grafo-langgraph` · `frontend-react` · `datos-catalogo` · `eval-benchmark` · `stack-docker` · `disponibilidad-talles` (reporte de stock por talle; usa el MCP `mongodb` de `.mcp.json`, solo lectura, con Mongo levantado)
