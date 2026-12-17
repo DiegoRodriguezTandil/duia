@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "mongodb": {
+      "command": "npx",
+      "args": ["-y", "mongodb-mcp-server@3.5.0", "--readOnly"],
+      "env": {
+        "MDB_MCP_CONNECTION_STRING": "mongodb://localhost:27018/outfits_tp",
+        "MDB_MCP_READ_ONLY": "true",
+        "MDB_MCP_TELEMETRY": "disabled"
+      }
+    }
+  }
+}

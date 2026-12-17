@@ -1,0 +1,17 @@
+# Solo MongoDB, con el catálogo cargado. Usa el puerto 27018 para no chocar con otro Mongo local.
+name: seminario-talles
+services:
+  mongo:
+    image: mongo:7
+    ports: ["127.0.0.1:27018:27017"]
+    environment:
+      MONGO_INITDB_DATABASE: outfits_tp
+    volumes:
+      - ./data:/datos:ro
+      - ./scripts/cargar.js:/docker-entrypoint-initdb.d/cargar.js:ro
+    healthcheck:
+      # Sano recién cuando el catálogo terminó de cargarse
+      test: ["CMD", "mongosh", "outfits_tp", "--quiet", "--eval", "if (db.productos.countDocuments() !== 80) quit(1)"]
+      interval: 3s
+      timeout: 10s
+      retries: 30

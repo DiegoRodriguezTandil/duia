@@ -1,0 +1,17 @@
+{
+  "origen": "Reglas duras del recomendador Hilván: formalidad_min de data/guias/<evento>.md y TEMPORADAS_NEUTRAS de backend/app/contrato.py",
+  "formalidad_min_por_evento": {
+    "gala": 5,
+    "casamiento_noche": 4,
+    "graduacion": 4,
+    "bautismo": 3,
+    "casamiento_dia": 2,
+    "evento_corporativo": 2,
+    "cumpleanos": 1,
+    "fiesta_casual": 1
+  },
+  "temporadas_evento": ["verano", "invierno"],
+  "temporadas_neutras": ["todo el año", "media estación"],
+  "categorias": ["saco", "camisa", "pantalon", "vestido", "falda", "blusa", "zapatos", "corbata"],
+  "talles": ["XS", "S", "M", "L", "XL"]
+}
