@@ -1,0 +1,25 @@
+Combinaciones: 640 | Huecos: 22 | Sin alternativa: 62
+
+Huecos
+- bautismo / verano / saco / M
+- casamiento_noche / verano / saco / M
+- casamiento_noche / verano / saco / XS
+- gala / invierno / blusa / XL
+- gala / invierno / saco / M
+- gala / invierno / saco / XS
+- gala / invierno / vestido / L
+- gala / invierno / zapatos / M
+- gala / invierno / zapatos / XS
+- gala / verano / blusa / XL
+- gala / verano / saco / M
+- gala / verano / saco / S
+- gala / verano / saco / XS
+- gala / verano / vestido / L
+- gala / verano / vestido / M
+- gala / verano / vestido / S
+- gala / verano / vestido / XL
+- gala / verano / vestido / XS
+- gala / verano / zapatos / M
+- gala / verano / zapatos / XS
+- graduacion / verano / saco / M
+- graduacion / verano / saco / XS
